@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>/* 휴대폰 브라우저(삼성 인터넷 등)가 어두운 모드로 색을 바꾸지 않게: 이 페이지가 스스로 색을 정한다고 알림 */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>세계여행 부루마블</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script src="jaey-time.js?v=6"></script>
+<script src="jaey-time.js?v=7"></script>
 <script src="voice.js?v=female4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap">
@@ -321,7 +321,7 @@ body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px
       var ok=d.fullscreenEnabled||d.webkitFullscreenEnabled;
       if(!req||ok===false){hint('이 화면에서는 전체화면을 쓸 수 없어요. 링크를 Chrome 브라우저에서 열면 돼요.');return}
       var p=req.call(el,{navigationUI:'hide'});
-      var after=function(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}};
+      var after=function(){/* 전체화면이 돼도 작은 화면 때 방향 그대로 (2026-12-01 수호 요청: 가로로 돌리지 않기) */try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock(/^portrait/.test(screen.orientation.type||'')?'portrait':'landscape').catch(function(){})}catch(e){}};
       if(p&&p.then)p.then(after,function(){hint('전체화면을 열지 못했어요. 링크를 Chrome 브라우저에서 열어 주세요.')});else after();
     }catch(e){hint('전체화면을 열지 못했어요. 링크를 Chrome 브라우저에서 열어 주세요.')}
   }

@@ -101,7 +101,7 @@
       var ok=d.fullscreenEnabled||d.webkitFullscreenEnabled;
       if(!req||ok===false){hint('이 화면에서는 전체화면을 쓸 수 없어요. 링크를 Chrome 브라우저에서 열면 돼요.');return}
       var p=req.call(el,{navigationUI:'hide'});
-      var after=function(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}};
+      var after=function(){/* 전체화면이 돼도 작은 화면 때 방향 그대로 (2026-12-01 수호 요청: 가로로 돌리지 않기) */try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock(/^portrait/.test(screen.orientation.type||'')?'portrait':'landscape').catch(function(){})}catch(e){}};
       if(p&&p.then)p.then(after,function(){hint('전체화면을 열지 못했어요. 링크를 Chrome 브라우저에서 열어 주세요.')});else after();
     }catch(e){hint('전체화면을 열지 못했어요. 링크를 Chrome 브라우저에서 열어 주세요.')}
   }
@@ -110,7 +110,7 @@
   window.FS={toggle:toggle,label:label,isFs:isFs};
 })();
 </script>
-<script src="jaey-time.js?v=6"></script>
+<script src="jaey-time.js?v=7"></script>
 <script>
 /* ============================================================
  * 게임 목록 - 새 게임을 만들면 아래에 한 줄만 추가하면 됩니다.
