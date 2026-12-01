@@ -49,9 +49,9 @@
   a.game.locked{filter:grayscale(1);opacity:.5;pointer-events:none}
   .empty{text-align:center;opacity:.6;padding:24px}
   .fsrow{display:flex;justify-content:center;margin:-4px 0 14px}
-  .fsrow{gap:10px;flex-wrap:wrap}
+  .fsrow{gap:clamp(4px,1.6vw,10px);flex-wrap:nowrap}
   .sharemsg{text-align:center;font-weight:700;color:var(--ok);margin:-4px 0 14px}
-  .fsbtn,.modebtn{font:700 16px sans-serif;padding:10px 20px;border-radius:999px;border:2px solid var(--accent2);background:var(--card);color:var(--ink);cursor:pointer}
+  .fsbtn,.modebtn{font:700 clamp(11px,3.4vw,16px) sans-serif;padding:10px clamp(6px,2.4vw,20px);border-radius:999px;border:2px solid var(--accent2);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;flex:0 1 auto;min-width:0}
   /* 다크 모드 */
   :root[data-jaey-mode="dark"]{--bg:#15171c;--ink:#f1f1f1;--card:#22252c;--line:#3a3e47;--accent:#e0607e}
   :root[data-jaey-mode="dark"] .row+.row{border-top-color:#3a3e47}
@@ -110,7 +110,7 @@
   window.FS={toggle:toggle,label:label,isFs:isFs};
 })();
 </script>
-<script src="jaey-time.js?v=4"></script>
+<script src="jaey-time.js?v=5"></script>
 <script>
 /* ============================================================
  * 게임 목록 - 새 게임을 만들면 아래에 한 줄만 추가하면 됩니다.
