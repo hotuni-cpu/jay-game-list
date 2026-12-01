@@ -12,45 +12,33 @@
  */
 /* ---------- 화면 색: 일반 모드(흰 바탕) / 다크 모드 (2026-12-01) ----------
  * 목록에서 고른 모드를 모든 게임이 따라요(이 기기에 기억). 처음엔 일반 모드.
- * 삼성 인터넷 등은 휴대폰이 어두운 모드면 페이지 색을 강제로 어둡게 바꿔요. 일반 모드인데 그런 브라우저면
- * 바뀐 색을 한 번 더 뒤집어 흰 바탕으로 되돌려요(색 되돌리기). 자동으로 판단하고, 목록의 작은 버튼으로 직접 켜고 끌 수도 있어요. */
+ * 참고: 브라우저나 휴대폰 설정이 「웹페이지도 어둡게」로 되어 있으면 페이지가 그 설정을 막을 수 없어요
+ *       (색을 한 번 더 뒤집는 방법도 수호 휴대폰에서 시험해 보니 다시 어둡게 바뀜 → 뺌). 그때는 브라우저 메뉴에서 라이트 모드로 바꿔야 해요. */
 (function () {
-  var MKEY = 'jaey_theme', FKEY = 'jaey_theme_fix', d = document, root = d.documentElement;
+  var MKEY = 'jaey_theme', d = document, root = d.documentElement;
   function get(k, v) { try { return localStorage.getItem(k) || v; } catch (e) { return v; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
-  var css = d.createElement('style');
-  css.textContent = 'html.jaey-unforce{filter:invert(1) hue-rotate(180deg)!important;background:#fff}' +
-    'html.jaey-unforce img,html.jaey-unforce video,html.jaey-unforce canvas,html.jaey-unforce picture,html.jaey-unforce .emoji,html.jaey-unforce [data-keep-color]{filter:invert(1) hue-rotate(180deg)!important}';
-  (d.head || root).appendChild(css);
-  function forcedDark() {
-    var dark = false; try { dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { }
-    return dark && /SamsungBrowser/i.test(navigator.userAgent || '');
-  }
   function meta(v) {
     var m = d.querySelector('meta[name="color-scheme"]');
     if (!m) { m = d.createElement('meta'); m.name = 'color-scheme'; (d.head || root).appendChild(m); }
     m.content = v;
   }
   function apply() {
-    var mode = get(MKEY, 'light'), fix = get(FKEY, 'auto');
+    var mode = get(MKEY, 'light');
     root.setAttribute('data-jaey-mode', mode);
     root.style.colorScheme = mode === 'dark' ? 'dark' : 'only light';
     meta(mode === 'dark' ? 'dark' : 'only light');
-    var un = mode !== 'dark' && (fix === 'on' || (fix === 'auto' && forcedDark()));
-    root.classList.toggle('jaey-unforce', un);
-    return { mode: mode, fix: fix, unforce: un, forced: forcedDark() };
+    return { mode: mode };
   }
   window.JaeyTheme = {
     apply: apply,
     get: function () { return apply(); },
     setMode: function (m) { set(MKEY, m === 'dark' ? 'dark' : 'light'); return apply(); },
-    toggleMode: function () { return this.setMode(get(MKEY, 'light') === 'dark' ? 'light' : 'dark'); },
-    // 색 되돌리기: 자동 → (지금 켜져 있으면 끄기, 꺼져 있으면 켜기)
-    toggleFix: function () { var cur = apply().unforce; set(FKEY, cur ? 'off' : 'on'); return apply(); }
+    toggleMode: function () { return this.setMode(get(MKEY, 'light') === 'dark' ? 'light' : 'dark'); }
   };
+  try { localStorage.removeItem('jaey_theme_fix'); } catch (e) { }
   apply();
-  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply); } catch (e) { }
-  window.addEventListener('storage', function (e) { if (e.key === MKEY || e.key === FKEY) apply(); });
+  window.addEventListener('storage', function (e) { if (e.key === MKEY) apply(); });
 })();
 
 (function () {
