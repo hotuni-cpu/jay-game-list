@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>/* 휴대폰 브라우저(삼성 인터넷 등)가 어두운 모드로 색을 바꾸지 않게: 이 페이지가 스스로 색을 정한다고 알림 */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>세계여행 부루마블</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script src="jaey-time.js?v=5"></script>
+<script src="jaey-time.js?v=6"></script>
 <script src="voice.js?v=female4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap">
@@ -693,7 +693,23 @@ function renderSeats(){
     <div class="bankimg${payBank?' hot':''}">${BANK_SVG}</div>
     <div class="bankbtns"><button class="btn no fsbtn">${window.FS&&FS.isFs()?'⤡ 작은 화면':'⛶ 전체화면'}</button><button class="btn no" id="bEnd">게임 끝내기</button>${window.JaeyTime?'<button class="btn no" id="bHome">🏠 집으로</button>':''}</div></div>`;
   $('#bEnd').onclick=askEnd;if($('#bHome'))$('#bHome').onclick=()=>JaeyTime.confirmHome();
+  fitBank(bk);
 }
+/* 은행 자리 안에 은행 그림과 메뉴 버튼(전체화면·게임 끝내기·집으로)이 다 들어가게 맞춤 (2026-12-01: 휴대폰 세로 화면에서 버튼이 옆 사람 자리를 가렸음)
+   자리가 세로로 길면 그림 위·버튼 아래로 놓고, 그래도 넘치면 그림을 줄이고, 그다음 글자를 줄인다 */
+function fitBank(bk){
+  const v=bk&&bk.querySelector('.bankv');if(!v)return;
+  const bt=v.querySelector('.bankbtns'),im=v.querySelector('.bankimg');
+  const tall=v.clientHeight>v.clientWidth*1.05;
+  v.style.setProperty('flex-direction',tall?'column':'row','important');
+  im.style.height=tall?'40%':'';im.style.flex='0 1 auto';bt.style.fontSize='';bt.style.alignItems='stretch';
+  let fs=parseFloat(getComputedStyle(bt).fontSize),ih=tall?40:92,k=0;
+  const over=()=>{const a=v.getBoundingClientRect(),b=bt.getBoundingClientRect(),c=im.getBoundingClientRect(),r=Math.abs(BANKROT||0)%180===90;
+    const W=r?a.height:a.width,H=r?a.width:a.height,bw=r?b.height:b.width,bh=r?b.width:b.height,cw=r?c.height:c.width,ch=r?c.width:c.height;
+    return tall?(Math.max(bw,cw)>W-4||bh+ch>H-8):(bw+cw>W-8||Math.max(bh,ch)>H-4);};
+  while(over()&&k++<60){if(ih>(tall?22:45)){ih-=4;im.style.height=ih+'%';}else if(fs>10){fs*=.93;bt.style.fontSize=fs+'px';}else break;}
+}
+addEventListener('resize',()=>{const bk=document.getElementById('seat-bank');if(bk&&bk.style.display!=='none')requestAnimationFrame(()=>fitBank(bk));});
 // 은행 건물 그림 (반투명)
 const BANK_SVG=`<svg viewBox="0 0 120 100"><polygon points="60,6 112,30 8,30" fill="#e9dcb8"/><polygon points="60,14 98,29 22,29" fill="#c9b78a"/>
 <text x="60" y="27" text-anchor="middle" font-size="9" font-weight="900" fill="#5a4a2a" font-family="sans-serif">BANK</text>
