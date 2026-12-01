@@ -10,6 +10,49 @@
  *   "이번 스테이지가 끝나면 종료돼요" 안내 후 stageEnd() 시점에 종료합니다.
  * - 한도가 이미 찼으면 게임을 열자마자 목록으로 돌려보냅니다.
  */
+/* ---------- 화면 색: 일반 모드(흰 바탕) / 다크 모드 (2026-12-01) ----------
+ * 목록에서 고른 모드를 모든 게임이 따라요(이 기기에 기억). 처음엔 일반 모드.
+ * 삼성 인터넷 등은 휴대폰이 어두운 모드면 페이지 색을 강제로 어둡게 바꿔요. 일반 모드인데 그런 브라우저면
+ * 바뀐 색을 한 번 더 뒤집어 흰 바탕으로 되돌려요(색 되돌리기). 자동으로 판단하고, 목록의 작은 버튼으로 직접 켜고 끌 수도 있어요. */
+(function () {
+  var MKEY = 'jaey_theme', FKEY = 'jaey_theme_fix', d = document, root = d.documentElement;
+  function get(k, v) { try { return localStorage.getItem(k) || v; } catch (e) { return v; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+  var css = d.createElement('style');
+  css.textContent = 'html.jaey-unforce{filter:invert(1) hue-rotate(180deg)!important;background:#fff}' +
+    'html.jaey-unforce img,html.jaey-unforce video,html.jaey-unforce canvas,html.jaey-unforce picture,html.jaey-unforce .emoji,html.jaey-unforce [data-keep-color]{filter:invert(1) hue-rotate(180deg)!important}';
+  (d.head || root).appendChild(css);
+  function forcedDark() {
+    var dark = false; try { dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { }
+    return dark && /SamsungBrowser/i.test(navigator.userAgent || '');
+  }
+  function meta(v) {
+    var m = d.querySelector('meta[name="color-scheme"]');
+    if (!m) { m = d.createElement('meta'); m.name = 'color-scheme'; (d.head || root).appendChild(m); }
+    m.content = v;
+  }
+  function apply() {
+    var mode = get(MKEY, 'light'), fix = get(FKEY, 'auto');
+    root.setAttribute('data-jaey-mode', mode);
+    root.style.colorScheme = mode === 'dark' ? 'dark' : 'only light';
+    meta(mode === 'dark' ? 'dark' : 'only light');
+    var un = mode !== 'dark' && (fix === 'on' || (fix === 'auto' && forcedDark()));
+    root.classList.toggle('jaey-unforce', un);
+    return { mode: mode, fix: fix, unforce: un, forced: forcedDark() };
+  }
+  window.JaeyTheme = {
+    apply: apply,
+    get: function () { return apply(); },
+    setMode: function (m) { set(MKEY, m === 'dark' ? 'dark' : 'light'); return apply(); },
+    toggleMode: function () { return this.setMode(get(MKEY, 'light') === 'dark' ? 'light' : 'dark'); },
+    // 색 되돌리기: 자동 → (지금 켜져 있으면 끄기, 꺼져 있으면 켜기)
+    toggleFix: function () { var cur = apply().unforce; set(FKEY, cur ? 'off' : 'on'); return apply(); }
+  };
+  apply();
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply); } catch (e) { }
+  window.addEventListener('storage', function (e) { if (e.key === MKEY || e.key === FKEY) apply(); });
+})();
+
 (function () {
   var BASE_LIMIT = 60 * 60;       // 기본 하루 한도(초) = 1시간 (매일 이 값으로 시작)
   var KEY = 'jaey_play_';         // 날짜별 누적 저장 키

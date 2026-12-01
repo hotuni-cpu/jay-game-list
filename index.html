@@ -49,11 +49,20 @@
   a.game.locked{filter:grayscale(1);opacity:.5;pointer-events:none}
   .empty{text-align:center;opacity:.6;padding:24px}
   .fsrow{display:flex;justify-content:center;margin:-4px 0 14px}
-  .fsbtn{font:700 16px sans-serif;padding:10px 20px;border-radius:999px;border:2px solid var(--accent2);background:#fff;color:var(--ink);cursor:pointer}
+  .fsrow{gap:10px;flex-wrap:wrap}
+  .fsbtn,.modebtn{font:700 16px sans-serif;padding:10px 20px;border-radius:999px;border:2px solid var(--accent2);background:var(--card);color:var(--ink);cursor:pointer}
+  .fixrow{text-align:center;margin:-6px 0 14px}
+  .fixbtn{font:600 13px sans-serif;background:none;border:0;color:var(--ink);opacity:.6;text-decoration:underline;cursor:pointer;padding:6px}
+  /* 다크 모드 */
+  :root[data-jaey-mode="dark"]{--bg:#15171c;--ink:#f1f1f1;--card:#22252c;--line:#3a3e47;--accent:#e0607e}
+  :root[data-jaey-mode="dark"] .row+.row{border-top-color:#3a3e47}
+  :root[data-jaey-mode="dark"] .bar{background:#3a3e47}
+  :root[data-jaey-mode="dark"] a.game,:root[data-jaey-mode="dark"] .panel{box-shadow:none}
 </style>
 <div class="wrap">
   <h1>🎮 재이의 게임 리스트</h1>
-  <div class="fsrow"><button class="fsbtn">⛶ 전체화면</button></div>
+  <div class="fsrow"><button class="fsbtn">⛶ 전체화면</button><button class="modebtn" id="modeBtn" type="button">🌙 다크 모드</button></div>
+  <div class="fixrow"><button class="fixbtn" id="fixBtn" type="button" hidden></button></div>
 
   <!-- 맨 윗줄: 오늘 누적 / 그다음 줄: 남은 시간 -->
   <section class="panel" aria-label="오늘의 게임 시간">
@@ -129,6 +138,21 @@ var GAMES = [
   { name: '둥실! 풍선 배달부', url: 'balloon.html',    emoji: '🎈' },
   { name: '반짝 머지 키친',   url: 'merge-kitchen.html', emoji: '🍳' }
 ];
+
+// 화면 색: 일반 모드 / 다크 모드 버튼 (jaey-time.js 의 JaeyTheme, 모든 게임이 따라요)
+(function(){
+  var mb=document.getElementById('modeBtn'), fb=document.getElementById('fixBtn');
+  function paint(t){
+    mb.textContent = t.mode==='dark' ? '☀️ 일반 모드' : '🌙 다크 모드';
+    mb.setAttribute('aria-label', t.mode==='dark' ? '일반 모드(흰 바탕)로 바꾸기' : '다크 모드(어두운 바탕)로 바꾸기');
+    fb.hidden = t.mode==='dark';
+    fb.textContent = t.unforce ? '흰 바탕이 이상하게 보이면 누르세요 (색 되돌리기 끄기)' : '일반 모드인데 화면이 어두우면 누르세요 (색 되돌리기)';
+  }
+  if(!window.JaeyTheme){mb.hidden=true;return;}
+  paint(JaeyTheme.get());
+  mb.addEventListener('click',function(){paint(JaeyTheme.toggleMode());});
+  fb.addEventListener('click',function(){paint(JaeyTheme.toggleFix());});
+})();
 
 // 목록 페이지에서는 시간이 올라가지 않도록 타이머 정지
 JaeyTime.stop();
