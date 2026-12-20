@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<title>알록달록 칩 모으기 · 재이의 게임</title>
+<script src="jaey-time.js?v=7"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{--deep:#154587;--sky:#41b7fc;--blue:#217fea;--bottom:#135acc;--tray:#dbe8f7;--ink:#143a70;--cap:#fff;--shade:#99bce9}
+:root[data-jaey-mode=dark]{--deep:#071633;--sky:#265992;--blue:#193972;--bottom:#0f214c;--tray:#788fae;--ink:#e9f4ff;--cap:#395680;--shade:#132e5b}
+body{margin:0;color:white;font:800 16px system-ui,"Noto Sans KR","Malgun Gothic",sans-serif;
+ height:100vh;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;
+ background:radial-gradient(circle,#fff1 1.4px,transparent 1.6px) 0 0/22px 22px,
+ radial-gradient(ellipse at 50% 0%,var(--sky),var(--blue) 60%,var(--bottom));
+ padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit;cursor:pointer;border:0;display:flex;justify-content:center;align-items:center;touch-action:manipulation;padding:0}
+button:focus-visible{outline:3px solid #ffeb54;outline-offset:3px}
+button:active:not(:disabled){translate:0 2px;filter:brightness(.94)}
+svg{width:1.45em;height:1.45em;flex:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#jaey-fs{display:none!important}
+main{height:100%;width:min(100%,76vh,740px);margin:auto;display:grid;
+ grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:clamp(6px,1.45vh,16px);
+ --size:clamp(36px,min(11vw,6.5vh),60px);--text:clamp(13px,min(3.9vw,2.25vh),22px)}
+header,.tools,.status,.actions,h1{display:flex;align-items:center}
+header,.status,.actions{justify-content:space-between}
+header{position:relative;min-height:var(--size);margin:0 2px}
+.tools{gap:6px}
+.round{width:var(--size);height:var(--size);border-radius:50%;font-size:calc(var(--size)*.44);background:linear-gradient(#238bde,#1867c6);box-shadow:inset 0 2px #ffffff59,0 3px #114da6,0 4px 5px #16498955;border:2px solid #d9f4ff}
+h1{position:absolute;left:46%;transform:translateX(-50%);margin:0;gap:.22em;font-size:clamp(22px,min(6.8vw,4.1vh),42px);white-space:nowrap;
+ letter-spacing:-.055em;line-height:1.4;paint-order:stroke fill;-webkit-text-stroke:.16em #104e9e;text-shadow:0 .13em #0b438b;font-weight:1000}
+h1 svg{width:1.75em;height:1.48em;filter:drop-shadow(0 2px 0 #13458777);-webkit-text-stroke:0;text-shadow:none}
+.status{height:calc(var(--size)*.87);background:#0c4589b8;box-shadow:inset 0 3px 5px #12387055,0 1px 1px #b1eaff88;border-radius:40px;padding:4px 12px 4px 4px;gap:10px;font-size:var(--text)}
+#level{color:#753c07;background:linear-gradient(#ffeb82,#ffb219);border:2px solid #ffefa0;box-shadow:0 2px #b9670c;height:100%;padding:0 1em;border-radius:30px;display:grid;place-items:center;white-space:nowrap}
+.meter{flex:1;height:42%;background:#092f66;border-radius:25px;box-shadow:0 1px #ffffff60,inset 0 1px 3px #001839;overflow:hidden}
+#bar{height:100%;background:linear-gradient(#d1ff7b,#77e71d 60%,#40c306);border-radius:22px;transition:width .35s}
+.score{display:flex;align-items:center;gap:.3em;font-variant-numeric:tabular-nums}
+.score svg{fill:#ffdb33;stroke:#fffaaf;stroke-width:1.6}
+#space{min-height:0;min-width:0;display:grid;grid-template:100% / 100%;place-items:center}
+#tray{position:relative;border-radius:5%;touch-action:none;
+ box-shadow:0 4px 0 #7296c5,0 7px 0 var(--deep),0 10px 15px #03327460;background:var(--tray)}
+canvas,#cells{width:100%;height:100%;position:absolute;inset:0}
+#cells{display:grid}
+#cells button{background:transparent;border-radius:12px;touch-action:none}
+#cells button:focus-visible{outline-offset:-4px}
+#message{font-size:var(--text);text-align:center;margin:5px 0 0;line-height:1.4;letter-spacing:-.035em;text-shadow:0 2px 2px var(--deep);word-break:keep-all}
+.actions{gap:clamp(6px,2vw,14px);padding:0 2px 3px}
+.action{background:linear-gradient(var(--cap),color-mix(in srgb,var(--cap) 85%,#82c8ff));color:var(--ink);box-shadow:0 4px var(--shade),0 6px var(--deep),0 8px 8px #00215544,inset 0 2px #ffffff99;
+ height:calc(var(--size)*1.12);flex:1;border-radius:clamp(12px,2vh,22px);font-size:var(--text);gap:.32em;letter-spacing:-.03em;white-space:nowrap}
+.action:disabled{color:color-mix(in srgb,var(--ink) 53%,var(--cap));cursor:default}
+.gold{background:linear-gradient(#ffef82,#ffbe20);color:#753b05;--shade:#e78611}
+dialog{border:0;border-radius:26px;padding:24px;width:min(380px,90vw);max-height:92dvh;background:var(--cap);color:var(--ink);box-shadow:0 6px var(--shade),0 10px var(--deep);text-align:center}
+dialog::backdrop{background:#00183d99}
+dialog h2{margin:0 0 12px;font-size:25px}
+dialog p{white-space:pre-line;line-height:1.8;word-break:keep-all;font-weight:650;margin:0 auto 22px}
+dialog .action{height:46px;font-size:16px}
+#badge{font-size:46px}
+@media (min-aspect-ratio: 11/10){
+ main{width:min(100%,155vh,1400px);grid-template-columns:min(33%,370px) minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;
+ gap:clamp(7px,2.2vh,20px);--size:clamp(32px,7.4vh,54px);--text:clamp(13px,min(1.95vw,3.4vh),21px)}
+ #space{grid-column:2;grid-row:1/6}
+ header{flex-wrap:wrap;align-content:center;row-gap:clamp(4px,2vh,18px)}
+ h1{position:static;transform:none;order:-1;width:100%;justify-content:center;font-size:min(4.4vw,6.5vh,42px)}
+ main .actions{flex-direction:column;gap:clamp(8px,2.4vh,18px)}
+ main .action{width:100%;flex:auto;height:clamp(34px,9vh,64px)}
+ .status{gap:5px;padding-right:8px}
+ #level{padding:0 .6em}
+ #message{margin:0;align-self:center}
+}
+@media (max-height:390px) and (orientation:landscape){
+ main{gap:6px;grid-template-rows:1fr auto auto auto 1fr;--text:12px}
+ main .actions{flex-direction:row;gap:5px}
+ main .action{flex-direction:column;height:52px;font-size:11px;border-radius:10px}
+}
+@media (max-width:350px){.round{width:32px;height:32px}h1{font-size:20px}.tools{gap:4px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<button id="home" class="round" aria-label="게임 목록"><svg viewBox="0 0 24 24"><path d="M2 11 12 3l10 8M5 10v11h5v-7h4v7h5V10"/></svg></button>
+<h1><svg viewBox="0 0 54 44" aria-hidden="true">
+<g stroke="#103f86"><circle cx="15" cy="18" r="13" fill="#ff5773"/><circle cx="38" cy="15" r="13" fill="#ffcf24"/><circle cx="27" cy="29" r="13" fill="#96dc13"/></g>
+<g stroke="white" opacity=".8"><path d="M6 16q1-6 8-7M30 12q2-5 8-6M18 28q1-6 8-8"/></g>
+<g fill="white" stroke-width="2" paint-order="stroke" font-size="16" font-family="Arial,sans-serif" text-anchor="middle" font-weight="900"><text x="14" y="23" stroke="#b51e42">2</text><text x="38" y="21" stroke="#ce7507">4</text><text x="27" y="35" stroke="#568d04">1</text></g></svg>칩 모으기</h1>
+<div class="tools">
+<button class="round" id="help" aria-label="게임 방법"><svg viewBox="0 0 24 24"><path d="M7.6 8a4.5 4.5 0 1 1 7.6 3.2c-1.7 1.4-3.2 1.6-3.2 4M12 19v.2" stroke-width="2.8"/></svg></button>
+<button class="round" id="full" aria-label="전체화면"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</div>
+</header>
+<section class="status" aria-label="진행 상황">
+<span id="level"></span><div class="meter"><div id="bar"></div></div>
+<span class="score"><svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 7 1-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5.1-5 7-1z"/></svg><span id="score"></span></span>
+</section>
+<section id="space"><div id="tray">
+<canvas aria-hidden="true"></canvas><div id="cells" role="group" aria-label="칩 정리판"></div>
+</div></section>
+<p id="message" role="status"></p>
+<div class="actions">
+<button class="action" id="undo"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 7v3"/></svg>되돌리기</button>
+<button class="action gold" id="hint"><svg viewBox="0 0 24 24"><path fill="#fff39c" d="M9 16c0-3-4-3.5-4-8a7 7 0 0 1 14 0c0 4.5-4 5-4 8z"/><path d="M9.5 19h5m-4 2.7h3"/></svg>힌트</button>
+<button class="action" id="retry"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 .8 6M4 4v6h6"/></svg>다시 하기</button>
+</div>
+</main>
+<dialog id="popup"><div id="badge"></div><h2></h2><p></p><div class="actions"><button class="action" id="cancel">취소</button><button class="action gold" id="ok"></button></div></dialog>
+<script>
+'use strict';
+const CAP=10;
+const topOf=s=>s.slice(-1);
+function run(s){
+  let k=1;
+  while(k<s.length && s[s.length-1-k]===topOf(s)) k++;
+  return s ? k : 0;
+}
+function amount(a,b){
+  return a && (!b || topOf(b)===topOf(a)) ? Math.min(run(a),CAP-b.length) : 0;
+}
+function move(board,i,j){
+  const a=board[i], b=board[j], n=amount(a,b);
+  if(i===j || !n) return null;
+  const next=board.slice(), joined=b+a.slice(-n);
+  next[i]=a.slice(0,-n);
+  next[j]=run(joined)===CAP ? '' : joined;
+  return {next,n,joined};
+}
+// Generate candidate moves without permuting equivalent empty spaces.
+function options(board){
+  const choices=[], seen=new Set();
+  for(let i=0;i<board.length;i++){
+    const a=board[i];
+    if(!a || seen.has(a)) continue;
+    seen.add(a);
+    const pure=run(a)===a.length, targets=new Set();
+    for(let j=0;j<board.length;j++){
+      const b=board[j];
+      if(i===j || targets.has(b) || (!b && pure)) continue;
+      targets.add(b);
+      const m=move(board,i,j);
+      if(!m) continue;
+      const complete=!m.next[j], expose=m.n===run(a), clean=run(b)===b.length;
+      if(pure && !expose && !clean) continue;
+      const value=complete?100:(b?24:0)+(expose?12:0)+(clean?6:0)+(pure?0:3)+m.n;
+      choices.push({i,j,value,next:m.next});
+    }
+  }
+  return choices.sort((x,y)=>y.value-x.value);
+}
+function solve(board,budget){
+  const seen=new Set(), path=[];
+  function visit(b){
+    if(!b.some(Boolean)) return true;
+    if(--budget<0 || path.length>175) return false;
+    const key=b.slice().sort().join('.');
+    if(seen.has(key)) return false;
+    seen.add(key);
+    for(const m of options(b)){
+      path.push([m.i,m.j]);
+      if(visit(m.next)) return true;
+      path.pop();
+      if(budget<0) break;
+    }
+    return false;
+  }
+  return visit(board)?path:null;
+}
+function makeStage(level){
+  let seed=(level*7919+121)>>>0;
+  function rand(n){
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+    return Math.floor(seed/4294967296*n);
+  }
+  function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+      const j=rand(i+1);
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+  }
+  const colors=level<4?8:10, sets=level<9?2:3, total=colors*sets;
+  const count=level<4?20:level<9?24:35;
+  const digits=Array.from({length:total},(_,i)=>String((i+1)%colors || (colors===10?0:colors)));
+  for(let attempt=0;;attempt++){
+    const stacks=digits.map(()=>'');
+    const layers=attempt>=5?[5,5]:level<2?[6,4]:level<5?[4,3,3]:level<12?[3,2,2,3]:[2,2,2,2,2];
+    // Each layer contains the same multiset, so every number has whole sets of ten.
+    for(const size of layers){
+      const row=attempt>=5?digits.slice():shuffle(digits.slice());
+      if(attempt>=5 && stacks[0]) row.push(row.shift());
+      row.forEach((color,i)=>stacks[i]+=color.repeat(size));
+    }
+    if(stacks.some(s=>run(s)===CAP)) continue;
+    shuffle(stacks);
+    for(let i=0;i<2;i++){
+      const n=run(stacks[i]);
+      stacks.push(stacks[i].slice(-n));
+      stacks[i]=stacks[i].slice(0,-n);
+    }
+    while(stacks.length<count) stacks.push('');
+    shuffle(stacks);
+    if(solve(stacks,360)) return stacks;
+    if(attempt>=5){
+      // A simple cycle has a direct solution using one spare space.
+      return digits.map((d,i)=>d.repeat(5)+digits[(i+1)%total].repeat(5)).concat(Array(count-total).fill(''));
+    }
+  }
+}
+
+const $=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const tray=$('tray'), area=$('space'), cells=$('cells'), popup=$('popup');
+const KEY='jay-chip-sort-v1', reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let level=1, board, initial, historyList=[], target, selected=-1, suggestion=-1;
+let plan=[], gesture=null, flight=null, raf=0;
+let w,h,cols,rows,cw,ch,pad,r,ry,step,dpr,base,faces,backs,buttons=[];
+const digit=c=>Number(c)||10;
+const palette=[
+  ['#ed9aff','#b642ed','#7520b1','#4c176e'],
+  ['#eaff64','#a8dc10','#689f05','#395700'],
+  ['#ffb9a9','#ff6470','#d9344d','#812136'],
+  ['#9bf6ff','#16d4fb','#008ddb','#074c88'],
+  ['#fff693','#ffdb2a','#eda311','#965500'],
+  ['#ffdd78','#ff9526','#e55a05','#8f3508'],
+  ['#ff8770','#f72e2a','#c20920','#770e1a'],
+  ['#ffe2ff','#ff97e9','#df57b4','#873572'],
+  ['#90ffdd','#20e6b7','#06ae89','#006555'],
+  ['#92bdff','#287df8','#124bce','#0c3289']
+];
+function layer(width,height){
+  const el=document.createElement('canvas');
+  el.width=Math.ceil(width*dpr); el.height=Math.ceil(height*dpr);
+  const g=el.getContext('2d');
+  g.scale(dpr,dpr);
+  return g;
+}
+function grad(g,x1,y1,x2,y2,stops){
+  const fill=g.createLinearGradient(x1,y1,x2,y2);
+  stops.forEach(([at,color])=>fill.addColorStop(at,color));
+  return fill;
+}
+function rect(g,x,y,width,height,radius,fill){
+  g.fillStyle=fill;
+  g.beginPath();g.roundRect(x,y,width,height,radius);g.fill();
+}
+function center(i){
+  return {x:pad+(i%cols+.5)*cw,y:pad+Math.floor(i/cols)*ch};
+}
+function chipY(i,k){return center(i).y+ch*.055+ry+k*step}
+function makeBase(){
+  const g=layer(w,h), dark=document.documentElement.dataset.jaeyMode==='dark';
+  rect(g,0,0,w,h,pad*1.8,grad(g,0,0,w,h,dark?
+    [[0,'#a1b8d3'],[1,'#627e9e']]:[[0,'#fff'],[.32,'#ebf5ff'],[.6,'#f7fcff'],[1,'#bccfe3']]));
+  for(let i=0;i<board.length;i++){
+    const {x,y}=center(i), a=cw*.47, b=ch*.47, rad=cw*.16;
+    rect(g,x-a-1,y+ch*.5-b-1,a*2+2,b*2+3,rad+1,dark?'#b1c6de':'#fff');
+    const groove=grad(g,x-a,y,x+a,y,dark?
+      [[0,'#32435d'],[.5,'#596d8c'],[1,'#354867']]:
+      [[0,'#90a9c0'],[.07,'#adc1d2'],[.5,'#dee9f1'],[.94,'#b4c9d9'],[1,'#8eaac2']]);
+    rect(g,x-a,y+ch*.5-b,a*2,b*2,rad,groove);
+    g.save();g.clip();
+    for(let k=0;k<CAP;k++){
+      const yy=chipY(i,k);
+      for(const dy of [0,1.4]){
+        g.beginPath();g.ellipse(x,yy+dy,a*.98,ry,0,.02,Math.PI-.02);
+        g.lineWidth=Math.max(1,cw*.018);
+        g.strokeStyle=dy?'#ffffff62':'#19375321';g.stroke();
+      }
+    }
+    rect(g,x-a,y+ch*.03,2*a,ch*.94,rad,grad(g,x,y,x,y+ch,[[0,'#17375255'],[.15,'#223c580d'],[.9,'#ffffff05'],[1,'#1f435637']]));
+    g.restore();
+  }
+  if(rows*cols>board.length){
+    const {x,y}=center(board.length);
+    g.save();g.translate(x,y+ch/2);
+    g.beginPath();
+    for(let k=0;k<10;k++){
+      const angle=k*Math.PI/5-Math.PI/2;
+      const size=k%2?cw*.17:cw*.31;
+      g.lineTo(Math.cos(angle)*size,Math.sin(angle)*size);
+    }
+    g.closePath();g.strokeStyle='#ffffff99';g.lineWidth=3;g.stroke();
+    g.fillStyle='#315f922d';g.fill();g.restore();
+  }
+  return g.canvas;
+}
+// Cache glossy discs at the device scale. Only the foremost disc carries a number.
+function sprite(c,numbered){
+  const g=layer(2.5*r,2.5*ry), [light,mid,low,edge]=palette[c];
+  g.translate(1.25*r,1.25*ry);g.scale(r/50,ry/50);
+  function circle(x,y,size,fill){
+    g.beginPath();g.arc(x,y,size,0,Math.PI*2);g.fillStyle=fill;g.fill();
+  }
+  circle(0,3,50,'#0c203753');
+  circle(0,1,50,'#13263c');
+  circle(0,-.5,49,edge);
+  circle(0,-1,47,grad(g,0,-48,0,47,[[0,light],[.22,mid],[.72,mid],[1,low]]));
+  circle(0,-.8,39,grad(g,0,-41,0,40,[[0,edge+'98'],[.42,mid],[1,light+'99']]));
+  circle(0,.3,37.5,grad(g,-15,-39,9,40,[[0,light],[.45,mid],[1,low]]));
+  g.beginPath();g.arc(0,-1,44,Math.PI*1.12,Math.PI*1.73);
+  g.strokeStyle='#ffffff8a';g.lineCap='round';g.lineWidth=2.3;g.stroke();
+  if(numbered){
+    g.fillStyle='#ffffff29';g.beginPath();g.ellipse(-5,-23,26,9,-.18,0,Math.PI*2);g.fill();
+    g.font='1000 '+(c===0?48:57)+'px "Arial",sans-serif';
+    g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+    g.strokeStyle=edge;g.lineWidth=5;g.strokeText(digit(c),0,4);
+    g.fillStyle='#fff';g.fillText(digit(c),0,3);
+  }
+  return g.canvas;
+}
+function resize(){
+  const width=area.clientWidth,height=area.clientHeight;
+  if(!width || !height) return;
+  const layouts=board.length===20?[[5,4],[7,3],[10,2]]:
+    board.length===24?[[6,4],[8,3],[12,2]]:[[7,5],[9,4],[12,3]];
+  const ratio=width/height;
+  const loss=([x,y])=>Math.abs(Math.log(ratio/(x/y*.53)))+(x*y-board.length)*.065;
+  [cols,rows]=layouts.sort((a,b)=>loss(a)-loss(b))[0];
+  w=Math.floor(Math.min(width,height*cols/rows*.75));
+  h=Math.floor(Math.min(height,w*rows/cols*2.32));
+  pad=Math.min(w/cols,h/rows)*.12;
+  cw=(w-pad*2)/cols;ch=(h-pad*2)/rows;
+  r=Math.min(cw*.442,ch*.335);ry=Math.min(r*.94,ch*.295);
+  step=(ch*.885-2*ry)/(CAP-1);
+  tray.style.width=w+'px';tray.style.height=h+'px';tray.style.borderRadius=pad*1.8+'px';
+  cells.style.padding=pad+'px';
+  cells.style.gridTemplateColumns='repeat('+cols+',1fr)';
+  cells.style.gridTemplateRows='repeat('+rows+',1fr)';
+  dpr=Math.min(3,Math.max(1.5,window.devicePixelRatio||1));
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  base=makeBase();
+  faces=palette.map((_,i)=>sprite(i,true));backs=palette.map((_,i)=>sprite(i,false));
+  draw();
+}
+function stack(s,x,y,scale=1){
+  if(!s || scale<=0) return;
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  for(let k=0;k<s.length;k++){
+    const img=(k===s.length-1?faces:backs)[s[k]];
+    ctx.drawImage(img,-1.25*r,k*step-1.25*ry,2.5*r,2.5*ry);
+  }
+  ctx.restore();
+}
+function rim(i,color){
+  const {x,y}=center(i);
+  rect(ctx,x-.48*cw,y+.023*ch,cw*.96,ch*.954,cw*.15,color+'52');
+  ctx.strokeStyle=color;ctx.lineWidth=Math.max(cw*.047,2.5);ctx.stroke();
+}
+function pointTo(i){
+  const {x,y}=center(i);
+  ctx.save();ctx.translate(x,y+ch*.76);
+  ctx.scale(cw/64,cw/64);
+  ctx.beginPath();ctx.moveTo(-8,-15);ctx.lineTo(8,-15);ctx.lineTo(8,-2);
+  ctx.lineTo(17,-2);ctx.lineTo(0,15);ctx.lineTo(-17,-2);ctx.lineTo(-8,-2);ctx.closePath();
+  ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#75410c';ctx.stroke();ctx.fillStyle='#fff658';ctx.fill();
+  ctx.restore();
+}
+function draw(now=performance.now()){
+  cancelAnimationFrame(raf);
+  if(!base) return;
+  const f=flight, t=f?Math.min(1,Math.max(0,(now-f.start)/f.ms)):1;
+  const flying=f && t<.56, dragging=gesture?.drag;
+  ctx.drawImage(base,0,0,w,h);
+  for(let i=0;i<board.length;i++){
+    let s=board[i];
+    const {x}=center(i);
+    if(f && i===f.j){
+      if(flying) s=f.before;
+      else if(!s){
+        const p=(t-.56)/.44;
+        stack(f.joined,x,chipY(i,0)+p*ch*.45,1-p*p);
+        ctx.save();
+        ctx.translate(x,center(i).y+.5*ch);
+        ctx.globalAlpha=1-p;
+        for(let k=0;k<12;k++){
+          ctx.rotate(Math.PI/6);
+          rect(ctx,-cw*.045,-cw*(.22+.64*p),cw*.09,cw*.17,3,k%2?'#fff':'#ffbf00');
+        }
+        ctx.restore();
+        continue;
+      }
+    }
+    const chosen=selected===i;
+    if(chosen) rim(i,'#ffda21');
+    else if(selected>=0 && amount(board[selected],s)) rim(i,i===suggestion?'#ffdc25':'#00e8b4');
+    if(chosen){
+      const n=run(s);
+      stack(s.slice(0,-n),x,chipY(i,0));
+      if(!dragging) stack(s.slice(-n),x,chipY(i,s.length-n)-cw*.12,1.04);
+    }else stack(s,x,chipY(i,0));
+    if(i===suggestion) pointTo(i);
+  }
+  if(flying){
+    const p=1-(1-t/.56)**2;
+    const x=(f.drop?.x ?? center(f.i).x)*(1-p)+center(f.j).x*p;
+    const y=(f.drop ? f.drop.y-step*(f.n-1)-ry*.55 : chipY(f.i,board[f.i].length))*(1-p)+chipY(f.j,f.before.length)*p;
+    stack(f.joined.slice(-f.n),x,y-Math.sin(Math.PI*p)*cw*.48,1+.08*Math.sin(Math.PI*p));
+  }
+  if(dragging){
+    const s=board[selected],n=run(s);
+    stack(s.slice(-n),gesture.x,gesture.y-step*(n-1)-ry*.55,1.08);
+  }
+  if(f && t<1) raf=requestAnimationFrame(draw);
+  else if(f){ flight=null; if(!board.some(Boolean)) win(); }
+}
+
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({level,board,history:historyList}));}catch{}
+}
+function restore(){
+  try{
+    const state=JSON.parse(localStorage.getItem(KEY));
+    if(!Number.isSafeInteger(state?.level) || state.level<1) return;
+    const start=makeStage(state.level);
+    const valid=b=>Array.isArray(b) && b.length===start.length &&
+      b.every(s=>typeof s==='string' && /^\d{0,10}$/.test(s));
+    if(!valid(state.board) || !state.history?.every(valid)) return;
+    level=state.level;board=state.board;historyList=state.history;
+  }catch{}
+}
+function count(b){return b.join('').length/CAP}
+function say(msg){$('message').textContent=msg}
+function update(message){
+  const done=target-count(board);
+  $('level').textContent=level+'단계';
+  $('score').textContent=done+' / '+target;
+  $('bar').style.width=done/target*100+'%';
+  $('undo').disabled=!historyList.length;
+  buttons.forEach((b,i)=>{
+    const s=board[i], parts=[];
+    for(let j=s.length;j>0;){
+      const n=run(s.slice(0,j));
+      parts.push(digit(s[j-1])+'번 '+n+'개');j-=n;
+    }
+    b.setAttribute('aria-label',(i+1)+'번째 칸, '+(s?'앞에서부터 '+parts.join(', '):'빈칸'));
+    b.setAttribute('aria-pressed',String(i===selected));
+  });
+  if(!message && board.some(Boolean) && !options(board).length) message='막혔어요. 되돌리기를 눌러 보세요!';
+  say(message||'같은 숫자 칩을 한 칸에 10개씩 모아요!');
+}
+function resetSelection(){
+  selected=suggestion=-1;gesture=null;
+}
+function start(resume=false){
+  flight=null;plan=[];resetSelection();
+  initial=makeStage(level);target=count(initial);
+  if(!resume){board=initial.slice();historyList=[]}
+  cells.replaceChildren();
+  buttons=board.map((_,i)=>{
+    const b=document.createElement('button');
+    b.dataset.index=i;
+    b.onclick=e=>{if(e.detail===0 && canPlay()) tap(i)};
+    cells.appendChild(b);
+    return b;
+  });
+  update();resize();save();
+  if(!board.some(Boolean)) win();
+}
+function canPlay(){
+  if(popup.open || document.getElementById('jaey-confirm') || !board.some(Boolean)) return false;
+  if(flight){flight=null;draw()}
+  return true;
+}
+function transfer(i,j,drop=null){
+  const m=move(board,i,j);
+  if(!m) return false;
+  if(plan[0]?.[0]===i && plan[0][1]===j) plan.shift();
+  else plan=[];
+  historyList.push(board);
+  if(historyList.length>180) historyList.shift();
+  flight={i,j,drop,n:m.n,before:board[j],joined:m.joined,start:performance.now(),ms:reduced.matches?1:(!m.next[j]?425:250)};
+  board=m.next;
+  resetSelection();
+  update(!board[j]?'잘했어요! '+digit(topOf(m.joined))+'번 칩 10개 완성!':null);
+  save();draw();
+  return true;
+}
+function pick(i){
+  selected=i;suggestion=-1;
+  const s=board[i], n=run(s), label=digit(topOf(s))+'번 칩 '+n+'개';
+  const legal=board.some((b,j)=>i!==j && amount(s,b));
+  update(legal?label+' · 초록색 칸으로 옮겨요':label+' · 다른 칩을 골라 보세요');
+  draw();
+}
+function tap(i){
+  if(selected===i){resetSelection();update();draw();return}
+  if(selected>=0 && transfer(selected,i)) return;
+  if(board[i]) pick(i);
+  else say('먼저 옮길 칩을 골라 보세요!');
+}
+function hit(e){
+  const b=document.elementFromPoint(e.clientX,e.clientY);
+  return b?.parentNode===cells?Number(b.dataset.index):-1;
+}
+cells.onpointerdown=e=>{
+  if(gesture || !e.isPrimary || e.button!==0 || !canPlay()) return;
+  const i=hit(e);
+  if(i<0) return;
+  cells.setPointerCapture(e.pointerId);
+  gesture={id:e.pointerId,i,x0:e.clientX,y0:e.clientY,drag:false};
+};
+cells.onpointermove=e=>{
+  const g=gesture;
+  if(!g || g.id!==e.pointerId || !board[g.i]) return;
+  if(!g.drag && Math.hypot(e.clientX-g.x0,e.clientY-g.y0)<8) return;
+  const bounds=canvas.getBoundingClientRect();
+  g.x=e.clientX-bounds.left;g.y=e.clientY-bounds.top;
+  if(!g.drag){g.drag=true;pick(g.i)}
+  draw();
+};
+cells.onpointerup=e=>{
+  const g=gesture;
+  if(!g || g.id!==e.pointerId) return;
+  const j=hit(e);
+  gesture=null;
+  if(g.drag){
+    if(j<0 || !transfer(g.i,j,g)) pick(g.i);
+  }else if(j===g.i) tap(j);
+};
+cells.onlostpointercapture=cells.onpointercancel=e=>{
+  if(gesture?.id===e.pointerId){gesture=null;draw()}
+};
+$('undo').onclick=()=>{
+  if(!canPlay() || !historyList.length) return;
+  resetSelection();plan=[];board=historyList.pop();update();draw();save();
+};
+$('hint').onclick=()=>{
+  if(!canPlay()) return;
+  resetSelection();
+  if(!plan.length) plan=solve(board,500)||[];
+  const best=options(board)[0];
+  if(!best){update('막혔어요. 되돌리기를 눌러 보세요!');draw();return}
+  [selected,suggestion]=plan[0]||[best.i,best.j];
+  update(digit(topOf(board[selected]))+'번 칩을 골랐어요. 화살표 칸을 눌러요!');
+  draw();
+};
+function modal(title,info,label,action,emoji=''){
+  popup.querySelector('h2').textContent=title;
+  popup.querySelector('p').textContent=info;
+  $('badge').textContent=emoji;
+  $('cancel').hidden=!action || emoji!=='';
+  $('ok').textContent=label;
+  $('ok').onclick=()=>{popup.close();action?.()};
+  popup.oncancel=e=>{if(emoji) e.preventDefault()};
+  popup.showModal();
+}
+function win(){
+  if(window.JaeyTime?.stageEnd()) return;
+  modal(level+'단계 성공!',target+'묶음을 모두 모았어요!','다음 단계',()=>{level++;start()},'🏆');
+}
+$('cancel').onclick=()=>popup.close();
+$('retry').onclick=()=>{
+  if(canPlay()) modal('다시 할까요?','지금 단계를 처음부터 시작해요.','다시 하기',()=>start());
+};
+$('help').onclick=()=>{
+  if(canPlay()) modal('칩 모으는 방법',
+    '칩을 누르면 맨 앞에서 같은 숫자가 이어진 만큼 함께 움직여요.\n\n빈칸이나 맨 앞 숫자가 같은 칸을 누르세요. 손가락으로 끌어도 돼요. 자리가 부족하면 들어갈 만큼만 옮겨져요.\n\n같은 숫자 10개를 모으면 별 하나! 모든 칸을 비우면 성공이에요.','알겠어요');
+};
+$('home').onclick=()=>{
+  if(!canPlay()) return;
+  save();
+  if(window.JaeyTime) JaeyTime.confirmHome();
+  else location.href='index.html';
+};
+$('full').onclick=()=>window.JaeyTime?.toggleFullscreen();
+if(!window.JaeyTime || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('full').hidden=true;
+function fullLabel(){
+  const on=document.fullscreenElement || document.webkitFullscreenElement;
+  $('full').setAttribute('aria-label',on?'작은 화면':'전체화면');
+  $('full').querySelector('path').setAttribute('d',on?'M9 4v5H4m11-5v5h5m-5 11v-5h5M9 20v-5H4':'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5');
+}
+document.addEventListener('fullscreenchange',fullLabel);
+document.addEventListener('webkitfullscreenchange',fullLabel);
+restore();start(!!board);
+new ResizeObserver(resize).observe(area);
+new MutationObserver(resize).observe(document.documentElement,{attributes:true,attributeFilter:['data-jaey-mode']});
+</script>
+</body>
+</html>
