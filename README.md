@@ -20,7 +20,8 @@
 | 9 | 🔢 넘버 마스터 | `number-master.html` |
 | 10 | 🎈 둥실! 풍선 배달부 | `balloon.html` |
 | 11 | 🍳 반짝 머지 키친 | `merge-kitchen.html` |
-| 13 | 🟢 알록달록 칩 모으기 | `chip-sort.html` |
+| 13 | 🏫 양지초등학교 | `school.html` (`school-*.js`, `three.min.js` 와 함께) |
+| 14 | 🟢 알록달록 칩 모으기 | `chip-sort.html` |
 
 0번은 열린 곳에 따라 가는 곳이 달라요. GitHub 웹사이트(github.io)에서 열면 GitHub 버전 수호의 프로그램 리스트로 가고, claude.ai에서 열면 클라우드 버전으로 가요.
 
