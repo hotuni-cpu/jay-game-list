@@ -117,8 +117,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .res{display:grid;grid-template-columns:auto 1fr;gap:4px 26px;align-items:center;text-align:left;font-size:clamp(20px,4.6vmin,32px)}.res b{color:var(--sun);font-family:"Jua",sans-serif;font-weight:400;font-size:1.25em}
 .next{width:100%;border:0;border-radius:14px;background:#e8703a;color:#fff;font-family:"Jua",sans-serif;font-size:24px;min-height:58px}
 #pin{display:none;gap:8px;justify-items:center}#pd{font-size:30px;letter-spacing:.3em;color:#23413d;line-height:1}#pk{display:grid;grid-template-columns:repeat(6,minmax(56px,84px));gap:7px}#pk button{min-height:46px;border:0;border-radius:12px;background:#fff;color:#23413d;font:400 21px "Jua",sans-serif;padding:0 4px}#pk button:nth-child(10){font-size:15px}@media (orientation:portrait){#pk{grid-template-columns:repeat(3,minmax(76px,96px))}#pk button{min-height:54px}}
+#tc{position:absolute;left:8px;bottom:0;height:min(31vh,170px)!important;width:auto;max-width:none!important}#tc .m1{opacity:0;transform-origin:62px 80px}#tc.on .m0{opacity:0}#tc.on .m1{opacity:1;animation:mo .26s ease-in-out infinite alternate}@keyframes mo{0%{transform:scale(1.05,.35)}100%{transform:scale(.85,1.1)}}#tc .ey{animation:ey 4s infinite;transform-origin:62px 63px}@keyframes ey{0%,95%,100%{transform:none}97%{transform:scaleY(.1)}}.board .bq{padding-left:calc(min(31vh,170px)*.8 + 14px)}@media (orientation:portrait){#tc{height:11vh!important}.board .bq{padding-left:16px;padding-bottom:11vh}}.side #tc{height:min(22vh,130px)!important}.side .board .bq{padding-left:calc(min(22vh,130px)*.8 + 8px)}@media (orientation:portrait){.side #tc{display:none}.side .board .bq{padding-left:16px;padding-bottom:0}}
 #qp{position:absolute;left:0;right:0;bottom:0;height:9px;background:rgba(255,255,255,.14);visibility:hidden}#qp i{display:block;height:100%;width:0;background:var(--sun);transition:width .3s linear}
-#qe{display:none}.lec #qe{display:block;font-size:clamp(23px,6vmin,38px);line-height:1.32;min-height:2.64em;max-width:22em;color:#fffbe0}.lec #qq{font-size:clamp(18px,4.2vmin,27px);opacity:.82}.lec .bq svg{height:min(23vh,150px)}.lec .hint{display:none}.lec .pic{font-size:min(15vh,84px)}#qe.in{animation:qe .35s ease-out both}@keyframes qe{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+.rd{display:block;font-size:.68em;line-height:1.45;text-align:left;font-family:Jua,sans-serif;color:#eafff6}#qv svg:not(:only-child){max-width:36vw}#qa .cut{opacity:.28;text-decoration:line-through}#hb{position:absolute;left:calc(min(31vh,170px)*.8 + 4px);right:8px;bottom:5px;background:#fffbe9;color:#23413d;border-radius:14px;padding:5px 12px;font-size:clamp(16px,3.6vmin,23px);line-height:1.25;text-align:left;visibility:hidden;pointer-events:none;z-index:2}#hb.on{visibility:visible;animation:qe .3s ease-out both}#hb::before{content:"";position:absolute;left:-9px;bottom:14px;border:6px solid transparent;border-right-color:#fffbe9;border-left:0;border-right-width:10px}.lec #hb{display:none}#qe{display:none}.lec #qe{display:block;font-size:clamp(23px,6vmin,38px);line-height:1.32;min-height:2.64em;max-width:22em;color:#fffbe0}.lec #qq{font-size:clamp(18px,4.2vmin,27px);opacity:.82}.lec .bq svg{height:min(23vh,150px)}.lec .hint{display:none}.lec .pic{font-size:min(15vh,84px)}#qe.in{animation:qe .35s ease-out both}@keyframes qe{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
 .ch button.lit,.duo .lit{outline:5px solid var(--sun);outline-offset:-2px;background:rgba(255,209,102,.28)}
 .tch{display:flex;align-items:center;justify-content:center;gap:14px;min-height:min(20vh,84px);font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(18px,4.2vmin,26px);color:#ffe98a}.tch b{font-size:clamp(38px,9vmin,60px)}.tch.think b{animation:th 1.2s ease-in-out infinite}@keyframes th{50%{transform:rotate(8deg) translateY(-4px)}}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo>:only-child{grid-column:1/-1}.next.go{animation:go 1s ease-in-out infinite}@keyframes go{50%{background:#ff9a5c}}
@@ -151,7 +152,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #ln.dn{animation:ld .6s cubic-bezier(.3,1.4,.5,1) both;color:#ffd166}@keyframes ld{0%{transform:translateY(-34%)}45%{transform:translateY(9%)}100%{transform:none}}
 @media (max-height:430px){.eh{padding:3px 12px;font-size:16px}#eq{padding:5px 14px 0}}
 @media (orientation:portrait){.eh i{display:none}.eh{font-size:16px}#ex.on{grid-template-rows:auto auto auto minmax(0,1fr) auto}#ex #ev{grid-column:1/-1;grid-row:3;padding:6px 16px;align-items:center}#ev svg{width:auto;max-width:80vw;height:min(17vh,150px)}#ev .pic{font-size:14vh}#ex #et{grid-column:1/-1;grid-row:4}}
-/* 지도 */
+/* 지도  */
 #map{background:rgba(10,30,40,.6)}
 .mp{width:min(1000px,100%);height:min(620px,100%);background:var(--cream);border-radius:18px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);overflow:hidden}
 .mp svg{width:100%;height:100%;background:#a9cf8c;display:block}
@@ -214,12 +215,12 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
   <div id="users"></div>
   <div id="pin"><b id="pd"></b><div id="pk"></div></div>
   <div id="newu"><input id="un" maxlength="8" placeholder="이름" autocomplete="off"><button class="ub b" id="ub"><b>남자</b></button><button class="ub g" id="ug"><b>여자</b></button><button class="ub add" id="ux">돌아가기</button></div>
-  <small style="color:#23413d;font-size:12px">학교 둘레 © OpenStreetMap contributors · 목소리 Qwen3-TTS, Supertonic 2, Kokoro · 복습 ts-fsrs · v2026-12-23 01:09</small>
+  <small style="color:#23413d;font-size:12px">학교 둘레 © OpenStreetMap contributors · 목소리 Qwen3-TTS, Supertonic 2, Kokoro · 복습 ts-fsrs · v2026-12-23 04:43</small>
 </div>
 
 <div class="full" id="quiz"><div class="board" id="bd">
   <div class="bt"><span id="qr"></span><span class="sub" id="qs"></span><span class="dots" id="qd"></span><button class="x" id="qc">🤖 AI</button><button class="x" id="qh" style="margin-left:0">듣기</button><button class="x" id="qx" style="margin-left:0">나가기</button></div>
-  <div class="bq"><div class="row" id="qv"></div><div id="qq"></div><div id="qe"></div><div class="hint" id="qi"></div><div id="qp"><i></i></div></div>
+  <div class="bq"><svg id="tc" viewBox="0 0 120 150" aria-hidden="true"><path fill="#4a2f22" d="M30 62C24 22 44 8 62 8s38 12 32 54l-4 24H34z"/><circle cx="62" cy="9" r="10" fill="#4a2f22"/><path fill="#1f8f86" d="M14 150c0-34 16-46 48-46s48 12 48 46z"/><path fill="#fff" d="M50 104h24l-12 20z"/><path fill="#f4c9a4" d="M52 88h20v18l-10 8-10-8z"/><ellipse cx="62" cy="62" rx="27" ry="31" fill="#f9d6b5"/><path fill="#4a2f22" d="M33 56C34 28 50 24 62 24s30 4 29 32c-8-6-12-14-14-20-10 10-28 12-44 20z"/><g fill="#2c2320"><circle class="ey" cx="51" cy="63" r="3.4"/><circle class="ey" cx="73" cy="63" r="3.4"/></g><g fill="none" stroke="#7a4b3a" stroke-width="2.4"><circle cx="51" cy="63" r="9"/><circle cx="73" cy="63" r="9"/><path d="M60 62h4"/></g><g fill="#f3a08f" opacity=".6"><circle cx="43" cy="74" r="4.5"/><circle cx="81" cy="74" r="4.5"/></g><path class="m0" d="M54 79q8 7 16 0" fill="none" stroke="#b8453c" stroke-width="3" stroke-linecap="round"/><ellipse class="m1" cx="62" cy="80" rx="7" ry="5.5" fill="#8e2f2c"/></svg><div class="row" id="qv"></div><div id="qq"></div><div id="qe"></div><div class="hint" id="qi"></div><div id="hb"></div><div id="qp"><i></i></div></div>
   <div class="ans" id="qa"></div><div class="stamp" id="qt"></div>
   <div id="xx"><svg viewBox="0 0 100 100"><path d="M14 14 86 86"/><path d="M86 14 14 86"/></svg></div>
   <div id="ex"><div class="eh"><b>틀렸어요</b><i>문제 풀이</i><span id="es"></span><em id="ec">30</em></div><div id="eq"></div><div id="ev"></div><div id="et"></div><div class="xl"><i id="eb"></i></div></div>
@@ -236,11 +237,12 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 <script src="school-questions.js"></script>
 <script src="school-lessons.js"></script>
 <script src="fsrs.min.js"></script>
-<script src="school-teach.js"></script>
+<script src="school-gen.js"></script><script src="school-astra.js"></script><script src="school-teach.js"></script>
 <script src="school-explain.js"></script>
 <script src="school-world.js"></script>
 <script src="school-people.js"></script>
-<script>window.SCHOOL_NOM = 1</script><script src="school-food.js"></script><script src="school-soccer.js"></script>
+<script src="school-fish.js"></script>
+<script src="school-food.js"></script><script src="school-soccer.js"></script>
 <script src="school-game.js"></script>
 </body>
 </html>
