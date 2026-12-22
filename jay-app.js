@@ -14,7 +14,7 @@
   // 열 때: 폴더의 기록이 더 새것이면 가져온다
   try {
     var set0 = Storage.prototype.setItem, L = parse(ask({ c: 'list' })) || [];
-    if (L.indexOf(LIST) >= 0) { var f = parse(ask({ c: 'read', n: LIST })), h = parse(localStorage.getItem(UK)) || []; if (f && Array.isArray(f.users)) { f.users.forEach(function (u) { if (u && u.n && !h.some(function (v) { return v && v.n === u.n; })) h.push({ n: String(u.n).slice(0, 8), g: u.g ? 1 : 0, here: 1 }); }); if (h.length) set0.call(localStorage, UK, JSON.stringify(h)); } }
+    L.filter(function (n) { return n.indexOf(PRE + '사용자 목록') === 0 && !/ new\.json$/.test(n); }).forEach(function (n) { var f = parse(ask({ c: 'read', n: n })), h = parse(localStorage.getItem(UK)) || []; if (f && Array.isArray(f.users)) { f.users.forEach(function (u) { if (u && u.n && !h.some(function (v) { return v && v.n === u.n; })) h.push({ n: String(u.n).slice(0, 8), g: u.g ? 1 : 0, here: 1 }); }); if (h.length) set0.call(localStorage, UK, JSON.stringify(h)); } });
     L.forEach(function (n) { if (n.indexOf(PRE + '기록 ') !== 0 || / new\.json$/.test(n)) return; var d = parse(ask({ c: 'read', n: n })), r = d && d.record; if (!r || typeof d.name !== 'string') return; var k = RK + d.name, m = parse(localStorage.getItem(k)); if (!m || (+r.ts || 0) > (+m.ts || 0)) set0.call(localStorage, k, JSON.stringify(r)); });
     // 저장할 때: 게임이 기기 안에 적는 것을 그대로 폴더에도 적는다(3초에 한 번으로 모아서)
     Storage.prototype.setItem = function (k, v) { set0.apply(this, arguments); if (this === localStorage && fileOf(String(k))) { wait[k] = 1; if (!tm) tm = setTimeout(A.flush, 3000); } };
