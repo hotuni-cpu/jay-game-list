@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>/* 휴대폰 브라우저(삼성 인터넷 등)가 어두운 모드로 색을 바꾸지 않게: 이 페이지가 스스로 색을 정한다고 알림 */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>재이의 게임 리스트</title>
+<title>재이의 게임 리스트 v2026-12-22 21:04</title>
 <meta name="color-scheme" content="only light">
 <style>
   /* 항상 흰 바탕 + 검은 글씨로 고정 (다크모드여도 바뀌지 않음) */
@@ -57,9 +57,12 @@
   :root[data-jaey-mode="dark"] .row+.row{border-top-color:#3a3e47}
   :root[data-jaey-mode="dark"] .bar{background:#3a3e47}
   :root[data-jaey-mode="dark"] a.game,:root[data-jaey-mode="dark"] .panel{box-shadow:none}
+  .hdr{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 14px}
+  .hdr h1{margin:0;font-size:clamp(20px,6.2vw,30px);white-space:nowrap}
+  .badge{flex:none;font:800 15px sans-serif;padding:7px 13px;border-radius:999px;background:#24292f;color:#fff;white-space:nowrap}
 </style>
 <div class="wrap">
-  <h1>🎮 재이의 게임 리스트</h1>
+  <div class="hdr"><h1>🎮 재이의 게임 리스트</h1><span class="badge">깃허브 버전</span></div>
   <div class="fsrow"><button class="fsbtn">⛶ 전체화면</button><button class="modebtn" id="modeBtn" type="button">🌙 다크 모드</button><button class="modebtn" id="shareBtn" type="button">📤 친구에게 보내기</button></div>
   <p class="sharemsg" id="shareMsg" role="status" hidden></p>
 
