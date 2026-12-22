@@ -35,6 +35,10 @@ claude.ai에 있는 클라우드 버전은 같은 파일에서 `NO_LIMIT = false
 - 1시간이 지나면 하던 스테이지가 끝날 때(`JaeyTime.stageEnd()`) 종료 화면이 떠요.
 - 별빛 피아노는 클라우드 버전에서도 시간 제한이 없고, 피아노를 치는 시간은 하루 시간에 더하지 않아요. `piano.html`에서 `jaey-time.js`를 부르기 전에 `window.JAEY_FREE = true`를 설정해요.
 
+## 휴대폰 폴더에 저장 (양지초등학교)
+
+「수호의 프로그램」 노란 앱의 목록에서 재이의 게임 리스트를 열면 앱 안에서 열려요. 이때만 `jay-app.js`가 움직여서 학교 게임의 기록을 내장 저장공간의 `Download/Jay games`에 저장하고, 열 때 불러와요. 크롬이나 클로드 버전에서는 아무 일도 하지 않아요.
+
 ## 새 게임 추가하기
 
 1. 게임 HTML 파일의 `<head>`에 `<script src="jaey-time.js"></script>`를 넣어요.
