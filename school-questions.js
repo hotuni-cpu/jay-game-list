@@ -592,12 +592,13 @@
     if (t < 7 && w[0].length <= 8) return { voc: w, q: '글자를 눌러 낱말을 완성하세요. <b>' + w[1] + '</b>', v: pic, w: w[0], say: w[0], h: '첫 글자는 "' + w[0][0] + '"예요.' };
     return line(P(EN[g]), '영어');
   }
+  function mathQ(g) { var i = R(0, MATH[g].length - 1), o = MATH[g][i](); o.m = [g, i]; return o; }
   window.SchoolQ = {
     SUBJ: ['국어', '수학', '영어', '과학'],
     make: function (g, subj, seen) {
       var o, i, key;
       for (i = 0; i < 40; i++) {
-        o = subj === '수학' ? P(MATH[g])() : subj === '영어' ? english(g) : line(P((subj === '국어' ? KO : SC)[g]), subj);
+        o = subj === '수학' ? mathQ(g) : subj === '영어' ? english(g) : line(P((subj === '국어' ? KO : SC)[g]), subj);
         key = subj + g + o.q + (o.a ? o.a[0] : o.n != null ? o.n : o.w || '');
         if (!seen || seen.indexOf(key) < 0) break;
       }
