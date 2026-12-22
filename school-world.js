@@ -452,7 +452,7 @@
     [[P.x0, P.z0, 0], [P.x1, P.z0, 1], [P.x1, P.z1, 2], [P.x0, P.z1, 3]].forEach(function (c) { arc(c[0], c[1], 1, c[2] * Math.PI / 2, (c[2] + 1) * Math.PI / 2, 5); prism(z, 'flat', c[0], 0, c[1], .025, 1.3, 5, 0xffffff); quad(z, 'flat', [c[0], 1, c[1]], [c[0] + .4, 1.14, c[1]], [c[0] + .4, 1.16, c[1]], [c[0], 1.3, c[1]], [0, 0, 1], 0xff8a3c); quad(z, 'flat', [c[0] + .4, 1.14, c[1]], [c[0], 1, c[1]], [c[0], 1.3, c[1]], [c[0] + .4, 1.16, c[1]], [0, 0, -1], 0xff8a3c); });
     // 응원 현수막
     label(z, '양지 파이팅!', [P.x1 + 5.4, 1.05, P.cz], 9, 1, 270, '#1f7a72', '#ffe98a', 72); label(z, '힘내라 빨강! 힘내라 파랑!', [P.x1 + 5.4, 1.05, P.cz - 16], 11, 1, 270, '#ffd166', '#7a2a1c', 72); label(z, '슛! 골! 우리는 하나', [P.x1 + 5.4, 1.05, P.cz + 16], 10, 1, 270, '#3f7fd0', '#ffffff', 72);
-    [[P.z0, -1], [P.z1, 1]].forEach(function (g) { var k = g[0], s = g[1]; [-3, 3].forEach(function (u) { prism(z, 'flat', P.cx + u, 0, k, .07, 2.3, 8, 0xffffff); box(z, 'flat', P.cx + u - .03, 0, k + s * 1.6, P.cx + u + .03, .06, k, 0xdddddd, ''); }); box(z, 'flat', P.cx - 3.07, 2.23, k - .07, P.cx + 3.07, 2.37, k + .07, 0xffffff, ''); for (j = 0; j <= 12; j++) box(z, 'flat', P.cx - 3 + j * .5 - .015, 0, k + s * 1.6, P.cx - 3 + j * .5 + .015, 1.8, k + s * 1.63, 0xe8edf0, ''); for (j = 0; j < 5; j++) { box(z, 'flat', P.cx - 3, j * .45, k + s * 1.6, P.cx + 3, j * .45 + .03, k + s * 1.63, 0xe8edf0, ''); } for (j = 0; j <= 6; j++) quad(z, 'flat', [P.cx - 3 + j, 2.3, k], [P.cx - 2.97 + j, 2.3, k], [P.cx - 2.97 + j, 1.8, k + s * 1.6], [P.cx - 3 + j, 1.8, k + s * 1.6], [0, 1, 0], 0xe8edf0); });
+    [[P.z0, -1], [P.z1, 1]].forEach(function (g) { var k = g[0], s = g[1]; [-3, 3].forEach(function (u) { prism(z, 'flat', P.cx + u, 0, k, .07, 2.3, 8, 0xffffff); box(z, 'flat', P.cx + u - .03, 0, Math.min(k, k + s * 1.8), P.cx + u + .03, .05, Math.max(k, k + s * 1.8), 0xe8edf0, ''); }); box(z, 'flat', P.cx - 3, 0, k + s * 1.8 - .03, P.cx + 3, .05, k + s * 1.8 + .03, 0xe8edf0, '');   /* 그물은 school-soccer.js 가 만든다(출렁이게) */ box(z, 'flat', P.cx - 3.07, 2.23, k - .07, P.cx + 3.07, 2.37, k + .07, 0xffffff, ''); });
     // 서쪽 스탠드와 하얀 지붕, 가운데 구령대 (위성 사진의 흰 띠와 둥근 지붕)
     for (i = 0; i < 3; i++) box(z, 'flat', 15.6 + i * .8, 0, -31, 16.4 + i * .8, 1.1 - i * .35, 33, [0xd9cfc0, 0xe4dacb, 0xeee5d6][i], ''); 
     W.slabs.push({ x0: 15.6, z0: -31, x1: 16.4, z1: 33, y: 1.1 }, { x0: 16.4, z0: -31, x1: 17.2, z1: 33, y: .75 }, { x0: 17.2, z0: -31, x1: 18, z1: 33, y: .4 });
@@ -513,7 +513,7 @@
     for (lv = LOW; lv <= TOP; lv++) {
       // 서쪽 → 동쪽: 계단, 10~6반, 엘리베이터, 가운데 계단, 교장실 자리, 5~1반, 화장실, 계단(교문 쪽)
       var west = lv === LOW ? [{ t: 'cook', n: '요리 실습실', w: 12 }, { t: 'aud', n: '시청각실', w: 20 }] : lv === TOP ? [{ t: 'box', n: '복싱장', w: 12 }, { t: 'kids', n: '키즈카페', w: 10 }, { t: 'fit', n: '헬스장', w: 10 }] : cls(lv + 1, 10, 6, 6.4);
-      var east = lv === LOW ? [{ t: 'cafe', n: '별다방 카페', w: 11 }, { t: 'lunch', n: '급식실', w: 30 }] : lv === TOP ? [{ t: 'play', n: '놀이방', w: 13 }, { t: 'science', n: '과학실', w: 14 }, { t: 'music', n: '음악실', w: 14 }] : [MID[lv]].concat(cls(lv + 1, 5, 1, 6.4));
+      var east = lv === LOW ? [{ t: 'cafe', n: '별다방 카페', w: 11 }, { t: 'lunch', n: '급식실', w: 30 }] : lv === TOP ? [{ t: 'music', n: '음악실', w: 14 }, { t: 'science', n: '과학실', w: 14 }, { t: 'play', n: '놀이방', w: 13 }] : [MID[lv]].concat(cls(lv + 1, 5, 1, 6.4));
       row('S', lv, X0, 50, 59, 48.25, [ST].concat(west, [LF, ST], east, [WC, ST]));
       corridor('S', lv, X0, 36, 46.5, 50, 46.5, lv ? [] : [{ a: -7.1, b: -3.9, lo: 0, hi: 2.6 }], [{ x: X0, door: !lv }, { x: 36, door: !lv }]);
     }

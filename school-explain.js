@@ -8,7 +8,7 @@
   var D = ['영', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], U1 = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'], C1 = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'], T1 = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'];
   function small(n) { var o = '', p = ['', '십', '백', '천'], i, s = String(n); for (i = 0; i < s.length; i++) { var d = +s[i], k = s.length - 1 - i; if (d) o += (d === 1 && k ? '' : D[d]) + p[k]; } return o; }
   function num(n) { if (!n) return '영'; var m = Math.floor(n / 10000), r = n % 10000; return (m ? (m === 1 ? '' : small(m)) + '만' : '') + (r ? small(r) : ''); }
-  function nat(n, a) { if (n === 20 && a === C1) return '스무'; return T1[Math.floor(n / 10)] + a[n % 10]; }
+  function nat(n, a) { if (!n) return '영'; if (n === 20 && a === C1) return '스무'; return T1[Math.floor(n / 10)] + a[n % 10]; }
   function parts(n) { var o = []; if (n >= 1000 && n % 1000) { o.push(num(n - n % 1000)); n %= 1000; } if (n >= 100 && n % 100) { o.push(num(n - n % 100)); n %= 100; } o.push(num(n)); return o; }
   function batchim(w) { var c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 ? c % 28 : 0; }
   function josa(w, j) { var b = batchim(w); return { 은: b ? '은' : '는', 을: b ? '을' : '를', 이: b ? '이' : '가', 과: b ? '과' : '와', 으로: b && b !== 8 ? '으로' : '로', 이에요: b ? '이에요' : '예요', 이라고: b ? '이라고' : '라고' }[j]; }
@@ -31,7 +31,7 @@
         else { h.push(+t > 9999 ? (+t).toLocaleString('ko-KR') : t); say(parts(+t)); }
       } else if (m[1]) { h.push('['); m[1].split('').forEach(function (c) { h.push(esc(c)); }); h.push(']'); buf += m[1]; }
       else if (m[2]) { h.push(esc(m[2])); buf += m[3]; }
-      else if (m[4]) { flush(); z = m[4].split(':'); if (z[1]) { h.push(z[0]); add('e|' + z[1], .12); last = null; continue; } m[4].split('').forEach(function (c) { h.push(c); }); add('e|' + m[4], .05); last = null; }
+      else if (m[4]) { flush(); z = m[4].split(':'); if (z[1]) { z[0].split('').forEach(function (c) { h.push(c); }); add('e|' + z[1], .22); last = null; continue; } m[4].split('').forEach(function (c) { h.push(c); }); add(en(m[4]), .05); last = null; }
       else if (m[5]) { h.push(' ' + m[5] + ' '); if (m[5] === '=') { if (last && !clean(buf)) { buf = ''; last.e = h.length; last.k += josa(w, '은') + ','; last.p = .08; last = null; } else { buf += '는, '; flush(); } } else buf += { '+': ' 더하기 ', '−': ' 빼기 ', '×': ' 곱하기 ', '÷': ' 나누기 ' }[m[5]]; }
       else if (m[6]) { z = josa(w, m[6]); z.split('').forEach(function (c) { h.push(c); }); if (m[6] === '은' && last) { last.e = h.length; last.k += z + ','; last.p = .05; last = null; } else buf += z; }
       else if (m[7]) { flush(); if (u.length) u[u.length - 1].p = 1; h.push(' … '); }
@@ -52,7 +52,16 @@
     else o = o.concat(sentences(WHY[q.o ? q.say : q.q + '|' + q.a[0]] || ''));
     return o.map(function (t) { var r = parse(t); r.t = t; return r; });
   }
-  function title(q) { return parse(q.o ? '순서대로 눌러 영어 문장을 만드세요.' + q.q.replace(/^[\s\S]*<br>/, ' ').replace(/"/g, '') : q.q.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '')); }
+  // 영어 말 → 목소리 이름
+  function en(t) { return 'e|' + String(t).replace(/[,.?! ]+$/, ''); }
+  // 수학 문제 글 → 읽는 표기
+  function mathT(t) {
+    t = t.replace(/<br>/g, ' ').replace(/<span class="fr"><i>(\d+)<\/i><i>(\d+)<\/i><\/span>/g, '[$1/$2]').replace(/<[^>]+>/g, '');
+    t = t.replace(/\[[^\]]+\]|(\d+)(?=시간)|(\d+\.\d+)|(\d+)(?=개|묶음|권)|(\d+)/g, function (m, h, d, c, n) { return h ? '[h' + h + ']' : d ? '[' + d + ']' : c ? (+c <= 20 ? '[c' + c + ']' : '[' + c + ']') : n ? '[' + n + ']' : m; });
+    t = t.replace(/\](?:을\(를\)|를\(을\))/g, ']~을').replace(/\]은\(는\)/g, ']~은').replace(/(cm²|cm³|cm|mL|m|L|%|°)/g, function (u) { return '{' + u + '|' + { 'cm²': '제곱센티미터', 'cm³': '세제곱센티미터', cm: '센티미터', mL: '밀리리터', m: '미터', L: '리터', '%': '퍼센트', '°': '도' }[u] + '}'; });
+    return t.replace(/□(를?)/g, function (_, j) { return j ? '{□를|빈칸을}' : '{□|빈칸}'; }).replace(/○/g, '{○|동그라미}').replace(/\] : /g, ']{ : | 대 }').replace(/ ([+−×÷=]) /g, '$1').replace(/= ?\?\s*$/, '={?|얼마일까요?}').replace(/\(원주율 (.*)\)$/, '{(원주율 |, 원주율은 }$1{)|.}');
+  }
+  function title(q) { if (q.s === '수학' || q.x) return parse(mathT(q.q)); return parse(q.o ? '순서대로 눌러 영어 문장을 만드세요.' + q.q.replace(/^[\s\S]*<br>/, ' ').replace(/"/g, '') : q.q.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '')); }
   var WHY = {
     "ㄱ의 이름은 무엇일까요?|기역": "한글 자음에는 저마다 이름이 있어요. ㄱ의 이름은 '기역'이에요. '기윽'이 아니라 '기역'이라고 쓰는 것을 꼭 기억해요.",
     "ㅅ의 이름은 무엇일까요?|시옷": "ㅅ의 이름은 '시옷'이에요. 많은 자음은 '니은, 리을'처럼 끝나지만, ㅅ은 특별히 '시옷'이라고 해요. '시읏'이라고 쓰지 않아요.",
@@ -449,5 +458,5 @@
     "planet": "지구처럼 태양 둘레를 도는 큰 천체예요.",
     "vegetable": "배추, 당근, 오이처럼 밭에서 기르는 먹을거리예요."
   };
-  window.SchoolX = { lines: lines, title: title, parse: parse, num: num, nat: function (n, k) { return nat(n, k === "u" ? U1 : C1); } };
+  window.SchoolX = { lines: lines, title: title, en: en, parse: parse, num: num, nat: function (n, k) { return nat(n, k === "u" ? U1 : C1); } };
 })();
