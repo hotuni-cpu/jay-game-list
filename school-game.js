@@ -326,23 +326,40 @@
     if (h.who && h.L < 3.3) { aDown(); aUp(); return; }
     if (h.wall && mode !== 'hi' && mode !== 'talk' && mode !== 'bow' && (mode === 'quiz' ? Math.abs(h.x - curRoom.X(0)) < 1.4 : h.L < 3.5)) { aDown(); aUp(); return; }
     var k = Math.max(0, h.L - (h.who ? 1.3 : h.wall ? .35 : 0)) / (h.L || 1), q = null, m; for (m = 1; m > .2 && !q; m -= .2) { e = { x: me.x + (h.x - me.x) * k * m, y: me.y, z: me.z + (h.z - me.z) * k * m }; if (Math.hypot(e.x - me.x, e.z - me.z) < .3) break; if (Math.abs(h.y - me.y) > .5 && !h.wall && !h.who) { e.y = h.y; q = [e]; } else q = W.local(me, e, me.y); }
-    if (!q || !q.length) return; awStop(); AW.on = true; AW.tap = 1; AW.q = q; AW.i = 0; AW.bd = 1e9; AW.st = 0; AW.last = 0; AW.fix = 0;
+    if (!q || !q.length) return; awStop(); AW.on = true; AW.tap = 1; AW.q = q; AW.i = 0; AW.bd = 1e9; AW.st = 0; AW.last = 0; AW.fix = 0; AW.thru = 0;
   }
   function awStart() { if (F.on && !busy) { F.exit(); lockOff(); } if (busy || playing() || !started) return; AW.on = true; AW.tap = 0; $('goal').classList.add('on'); $('goal2').classList.add('on'); awPlan(); }
   function awStop() { AW.on = false; AW.tap = 0; AW.q = []; $('goal').classList.remove('on'); $('goal2').classList.remove('on'); }
   function awPlan() {
-    var g = goal(); AW.g = g; AW.i = 0; AW.bd = 1e9; AW.st = 0; AW.last = 0; curRoom = W.roomAt(me.x, me.y, me.z);
-    if (g.r && curRoom === g.r) { var f = frontOf(g.r); AW.f = f; AW.last = 1; AW.q = Math.hypot(f.x - me.x, f.z - me.z) < .5 ? [] : W.local(me, f, g.r.y) || [f]; return; }
+    var g = goal(); AW.g = g; AW.i = 0; AW.bd = 1e9; AW.st = 0; AW.last = 0; AW.thru = 0; curRoom = W.roomAt(me.x, me.y, me.z);
+    if (g.r && curRoom === g.r) { var f = frontOf(g.r); AW.f = f; AW.last = 1; AW.q = Math.hypot(f.x - me.x, f.z - me.z) < .5 ? [] : round(W.local(me, f, g.r.y) || [f]); return; }
     var q = goalPath(g); if (q.length && Math.abs(q[0].y - me.y) < .4) { var l = Math.hypot(q[0].x - me.x, q[0].z - me.z) > .7 ? W.local(me, q[0], me.y) : null; if (l) q = l.concat(q.slice(1).length ? [q[0]].concat(q.slice(1)) : [q[0]]); }
-    if (g.p && q.length > 1) { var e = q.pop(), b = q[q.length - 1], m = W.local(b, e, e.y); q = q.concat(m || [e]); } AW.q = q;
+    if (g.p && q.length > 1) { var e = q.pop(), b = q[q.length - 1], m = W.local(b, e, e.y); q = q.concat(m || [e]); } AW.q = round(doorWay(g, q));
   }
+  // 교실로 들어갈 때: 문 바로 앞에서 꺾지 않게 복도 가운데를 거쳐 들어가고, 선생님 앞까지 한 길로 잇는다
+  function doorWay(g, q) {
+    var R0 = g.r, a = R0 && R0.nIn, o = R0 && R0.nOut, e = q[q.length - 1]; if (!a || !e || Math.hypot(e.x - a.x, e.z - a.z) > .1 || Math.abs(e.y - a.y) > .3) return q;
+    if (o && Math.abs(o.y - a.y) < .3 && !(Math.abs(me.y - a.y) < .4 && Math.hypot(me.x - o.x, me.z - o.z) < 1)) { var k = q.length - 1; while (k > 0 && q[k - 1].lift == null && Math.abs(q[k - 1].y - o.y) < .3 && Math.hypot(q[k - 1].x - o.x, q[k - 1].z - o.z) < 2.4) k--; var b = k ? q[k - 1] : me; if (b.lift == null && Math.abs(b.y - o.y) < .4 && flat(b, o, o.y)) q = q.slice(0, k).concat([{ x: o.x, y: o.y, z: o.z }, e]); }
+    var f = frontOf(R0), m = R0.type === 'class' && W.local(a, f, R0.y); if (m) { q = q.concat(m); AW.f = f; AW.thru = 1; } return q;
+  }
+  // 모퉁이를 둥글게: 꺾이는 점의 앞뒤를 곡선으로 잇는다. 벽이나 책상에 닿으면 곡선을 줄인다
+  function round(q) {
+    var o = [], i, j, d, c = me; for (i = 0; i < q.length; i++) {
+      var p = q[i], n = q[i + 1], ok = false; if (n && p.lift == null && n.lift == null && Math.abs(c.y - p.y) < .4 && Math.abs(n.y - p.y) < .3) {
+        var ax = c.x - p.x, az = c.z - p.z, bx = n.x - p.x, bz = n.z - p.z, A = Math.hypot(ax, az), B = Math.hypot(bx, bz), cs = A && B ? (ax * bx + az * bz) / A / B : -1;
+        if (cs > -.97) for (d = Math.min(1.7, A * .9, B * .55); d > .25 && !ok; d *= .75) { var l = [], u = { x: p.x + ax / A * d, y: p.y, z: p.z + az / A * d }, w = u; l.push(u); ok = true; for (j = 1; j <= 7 && ok; j++) { var t = j / 7, s = 1 - t, v = { x: s * s * u.x + 2 * s * t * p.x + t * t * (p.x + bx / B * d), y: p.y, z: s * s * u.z + 2 * s * t * p.z + t * t * (p.z + bz / B * d) }; if (!flat(w, v, p.y) || !W.clear(v, 0, 0, .3)) ok = false; l.push(v); w = v; } }
+      } if (ok) { o = o.concat(l); c = l[l.length - 1]; } else { o.push(p); c = p; }
+    } return o;
+  }
+  // 조금 앞의 길을 보며 돈다
+  function ahead(p, L) { var i = AW.i, q = AW.q; while (L < .7 && q[i + 1] && q[i + 1].lift == null && Math.abs(q[i + 1].y - p.y) < .3) { L += Math.hypot(q[i + 1].x - q[i].x, q[i + 1].z - q[i].z); i++; } return q[i]; }
   function turnTo(r, dt, sp) { var d = r - me.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); me.yaw += clamp(d, -sp * dt, sp * dt); return Math.abs(d); }
   function awStep(dt) {
-    if (RD.on) return [0, 0, 0]; if (playing()) { awStop(); return [0, 0, 0]; } var g = AW.tap ? null : goal(); if (g && (g.k !== AW.g.k || g.r !== AW.g.r || (g.r && curRoom === g.r && !AW.last))) awPlan();
+    if (RD.on) return [0, 0, 0]; if (playing()) { awStop(); return [0, 0, 0]; } var g = AW.tap ? null : goal(); if (g && AW.thru && !AW.last && g.r === AW.g.r && curRoom === g.r) AW.last = 1; if (g && (g.k !== AW.g.k || g.r !== AW.g.r || (g.r && curRoom === g.r && !AW.last))) awPlan();
     if (!AW.tap || look.id === null) me.pit += (0 - me.pit) * Math.min(1, dt * 3); var p = AW.q[AW.i]; while (p && Math.hypot(p.x - me.x, p.z - me.z) < (AW.last ? .16 : .32) && Math.abs((p.y == null ? me.y : p.y) - me.y) < 1.2) { var nx = AW.q[AW.i + 1]; if (p.lift != null && nx && nx.lift != null) { var k = AW.i + 1; while (AW.q[k + 1] && AW.q[k + 1].lift != null) k++; ride(AW.q[k].lift); AW.i = k + 1; AW.bd = 1e9; return [0, 0, 0]; } AW.i++; AW.bd = 1e9; AW.st = 0; p = AW.q[AW.i]; }
     if (!p) { if (AW.tap) { awStop(); return [0, 0, 0]; } if (AW.last) { turnTo(Math.atan2(AW.f.lx - me.x, AW.f.lz - me.z), dt, 2.6); if (!AW.said) { AW.said = 1; snd.ok(); } var f = frontOf(AW.g.r); if (AW.g.r.type === 'class' && Math.hypot(f.x - me.x, f.z - me.z) > .9) awPlan(); } else if (AW.g.p) { } else awPlan(); return [0, 0, 0]; } AW.said = 0;
-    var dx = p.x - me.x, dz = p.z - me.z, L = Math.hypot(dx, dz), a = AW.tap && look.id !== null ? 0 : turnTo(Math.atan2(dx, dz), dt, 2.6); if (L < AW.bd - .05) { AW.bd = L; AW.st = 0; } else if (a < .7 && (AW.st += dt) > .9) { AW.st = 0; AW.bd = 1e9; if (AW.tap && AW.fix > 2) { awStop(); return [0, 0, 0]; } var l = W.local(me, p, me.y); if (l && (AW.fix = (AW.fix || 0) + 1) % 3) AW.q = l.concat(AW.q.slice(AW.i)); else { AW.i++; } if (l) AW.i = 0; return [0, 0, 0]; }
-    var v = a > 1 ? 0 : (AW.last ? 1.9 : AW.tap ? 3.7 : 2.9) * (a > .4 ? .45 : 1); return [dx / L * v, dz / L * v, Math.min(v, L / dt)];
+    var dx = p.x - me.x, dz = p.z - me.z, L = Math.hypot(dx, dz), hp = AW.tap ? p : ahead(p, L), a = AW.tap && look.id !== null ? 0 : turnTo(Math.atan2(hp.x - me.x, hp.z - me.z), dt, 2.6); if (L < AW.bd - .05) { AW.bd = L; AW.st = 0; } else if (a < .7 && (AW.st += dt) > .9) { AW.st = 0; AW.bd = 1e9; if (AW.tap && AW.fix > 2) { awStop(); return [0, 0, 0]; } var l = W.local(me, p, me.y); if (l && (AW.fix = (AW.fix || 0) + 1) % 3) AW.q = l.concat(AW.q.slice(AW.i)); else { AW.i++; } if (l) AW.i = 0; return [0, 0, 0]; }
+    var v = a > 1 ? 0 : (AW.last ? 1.9 : AW.tap ? 3.7 : 2.9) * clamp(1.25 - a, .4, 1); return [dx / L * v, dz / L * v, Math.min(v, L / dt)];
   }
   ['goal', 'goal2'].forEach(function (id) { var b = $(id); b.addEventListener('pointerdown', function (e) { e.preventDefault(); audio(); try { b.setPointerCapture(e.pointerId); } catch (x) { } awStart(); }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { b.addEventListener(n, awStop); }); }); addEventListener('blur', awStop);
 
@@ -590,9 +607,12 @@
     if (!TC || prepd && prepd.id === r.id) return; var g = r.g, l = ['국어', '수학', '영어', '과학'], skip = [], it = l.map(function (s) { var o = TC.pick(g, s, skip); if (o) skip.push(o.id); return o; }), rv = TC.due(g, skip);
     if (!rv) { var s5 = Q.SUBJ[(r.c + S.cycle) % 4]; it.push(TC.pick(g, s5, skip)); l.push(s5); } else { it.push(rv); l.push(rv.s); } prepd = { id: r.id, it: it, l: l, rev: !!rv }; TC.load('t').then(function () { var i = 0; (function nx() { if (!prepd || i >= it.length) return; var o = it[i++]; if (o) TC.load(o.p).then(nx); else nx(); })(); });
   }
+  // 문제풀이를 누르고 1초 동안은 칠판이 눌리지 않는다. 그 사이에 누르기 시작한 손가락을 나중에 떼도 눌리지 않는다
+  var QG = 0, qgd = 0; $('quiz').addEventListener('pointerdown', function () { qgd = Date.now() < QG; }, true);
+  $('quiz').addEventListener('click', function (e) { if (Date.now() < QG || qgd && e.detail) { e.stopPropagation(); e.preventDefault(); } qgd = 0; }, true);
   function startClass() {
     var r = curRoom, c = crowd[r.id], n = classOf(S.next); if (r.id !== n.id && !passed(r)) { say(c.teacher, c.teacher.name, '반가워요! 주황색 화살표를 따라가 보세요!', 3); snd.no(); return; }
-    prep(r); c.lesson = true; sayPack('0'); quiz = { r: r, c: c, i: 0, ok: 0, first: 0, iq: 0, cm: 0, miss: [], ms: [], list: prepd ? prepd.l : ['국어', '수학', '영어', '과학', Q.SUBJ[(r.c + S.cycle) % 4]], it: prepd ? prepd.it : [], rev: prepd && prepd.rev }; prepd = null; talk = null; stopVoice('you'); freeze(true); $('quiz').classList.add('on'); snd.bell(); ask(); TC && TC.stock(r.g).then(null, function () { });
+    prep(r); c.lesson = true; sayPack('0'); quiz = { r: r, c: c, i: 0, ok: 0, first: 0, iq: 0, cm: 0, miss: [], ms: [], list: prepd ? prepd.l : ['국어', '수학', '영어', '과학', Q.SUBJ[(r.c + S.cycle) % 4]], it: prepd ? prepd.it : [], rev: prepd && prepd.rev }; prepd = null; talk = null; stopVoice('you'); freeze(true); QG = Date.now() + 1000; $('quiz').classList.add('on'); snd.bell(); ask(); TC && TC.stock(r.g).then(null, function () { });
   }
   function el(t, x, c) { var e = document.createElement(t); if (x != null) e.innerHTML = x; if (c) e.className = c; return e; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
