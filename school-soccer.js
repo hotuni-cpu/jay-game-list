@@ -8,9 +8,9 @@
   window.Soccer = function (X) {
     var T = X.T, W = X.W, P = X.P, me = X.me, snd = X.snd, R = Math.random, p, LEN, G = 9.8, ROLL = 2.1, HALF = 300;
     var SLOW = .78;      // 나를 뺀 아이들의 빠르기 (1 = 나와 비슷)
-    var LV = { spd: .95, think: .45, passErr: .06, shotErr: .05, steal: 1.15, react: .25, save: .9, wait: 1.1, pack: 0, gk: 2.7, dive: 4.8, arm: 1.15, grab: 5, mate: { spd: .97, think: .5, passErr: .045, shotErr: .05 } };
+    var LV = { spd: .95, think: .45, passErr: .06, shotErr: .05, steal: 1.15, cut: .3, react: .25, save: .9, wait: 1.1, pack: 0, gk: 2.7, dive: 4.8, arm: 1.15, grab: 5, mate: { spd: .97, think: .5, passErr: .045, shotErr: .05 } };
     // 난이도: 상대 팀의 판단·정확도·골키퍼 (빠르기는 따로 조절)
-    var LEVEL = [{}, { spd: 1.13, think: .3, passErr: .042, shotErr: .036, steal: 2.2, react: .17, save: .95, wait: .4, pack: 1, gk: 3.4, dive: 6, arm: 1.35, grab: 10 }, { spd: 1.3, think: .18, passErr: .024, shotErr: .024, steal: 3.6, react: .08, save: .985, wait: 0, pack: 2, gk: 4.2, dive: 7.2, arm: 1.55, grab: 20 }], FS = [.62, .78, .9, 1, 1.12], MS = [.85, 1, 1.15, 1.3];
+    var LEVEL = [{}, { spd: 1.13, think: .3, passErr: .042, shotErr: .036, steal: 2.2, cut: .5, react: .17, save: .95, wait: .4, pack: 1, gk: 3.4, dive: 6, arm: 1.35, grab: 10 }, { spd: 1.3, think: .18, passErr: .024, shotErr: .024, steal: 3.6, cut: .75, react: .08, save: .985, wait: 0, pack: 2, gk: 4.2, dive: 7.2, arm: 1.55, grab: 20 }], FS = [.62, .78, .9, 1, 1.12], MS = [.85, 1, 1.15, 1.3];
     for (var q0 in LEVEL[1]) LEVEL[0][q0] = LV[q0];
     var F = { all: 0, mySpd: 1, on: false, view: 0, s: [0, 0], half: 1, t: HALF, st: 'kick', w: 1, own: null, last: null, ch: null, chg: 0, buf: null, press: 0, call: 0, camYaw: 0, freeze: false, sp: null, shots: 0 };
     var B = { x: 47, y: .11, z: -5, vx: 0, vy: 0, vz: 0, cv: 0, to: null }, team = [], fans = [], ctl = null, camP = new T.Vector3(), camL = new T.Vector3(), camInit = false, tmp = new T.Vector3();
@@ -53,8 +53,21 @@
     function launch(a, vx, vy, vz, snap) { B.vx = vx; B.vy = vy; B.vz = vz; B.cv = 0; F.own = null; F.last = a; a.nt = .42; a.kick = 1; B.to = null; B.shot = false; if (near(45)) (snap || snd.kick)(); if (a === ctl) footT = 1; }
     var footT = 0;
     function passTo(a, to, long, err) {
+      if (!long) { shortTo(a, to, err); return; }
       var dx = to.x - B.x, dz = to.z - B.z, d = hyp(dx, dz) || 1, tm = long ? .62 + d * .031 : d / 9; dx += (to.vx || 0) * tm * .65; dz += (to.vz || 0) * tm * .65; d = hyp(dx, dz) || 1; var an = Math.atan2(dx, dz) + gs() * err, v;
-      if (long) { tm = .62 + d * .031; v = d / tm * 1.05; launch(a, Math.sin(an) * v, G * tm / 2, Math.cos(an) * v); } else { v = clamp(Math.sqrt(20 + 2 * ROLL * d), 6.5, 17) * (1 + gs() * err); launch(a, Math.sin(an) * v, .35, Math.cos(an) * v); }
+      if (long) { tm = .62 + d * .031; v = d / tm * 1.05; launch(a, Math.sin(an) * v, G * tm / 2, Math.cos(an) * v); }
+      sent(a, to);
+    }
+    // 숏패스: 공이 닿을 때(발밑에 약 6m/초로) 받는 사람이 있을 자리를 되풀이해 구하고, 그 둘레에서 상대와 가장 먼 길을 고른다
+    var VE = 6;
+    function shortTo(a, to, err) {
+      var kind = a.team === 0, best = null, bs = -99, px = to.x - B.x, pz = to.z - B.z, pl = hyp(px, pz) || 1; px /= pl; pz /= pl; [[0, 0], [1.4, 0], [-1.4, 0], [2.6, 0], [-2.6, 0], [0, 1.8], [1.6, 1.4], [-1.6, 1.4]].forEach(function (o, i) {
+        if (i && !kind) return; var ox = -pz * o[0] + px * o[1], oz = px * o[0] + pz * o[1], x = to.x, z = to.z, k, d, v, t = 0; for (k = 0; k < 4; k++) { d = hyp(x - B.x, z - B.z); v = Math.sqrt(VE * VE + 2 * ROLL * d); t = (v - VE) / ROLL; x = clamp(to.x + (to.vx || 0) * t * .8 + ox, p.x0 + 1, p.x1 - 1); z = clamp(to.z + (to.vz || 0) * t * .8 + oz, p.z0 + 1, p.z1 - 1); }
+        var g = { x: x, z: z }, s = Math.min(3, lane(B, g, 1 - a.team)) * 1.1 - hyp(ox, oz) * .22, op = nearest(1 - a.team, x, z); if (op) s += Math.min(3, hyp(op.x - x, op.z - z)) * .35; if (s > bs) { bs = s; best = { x: x, z: z, v: v }; }
+      });
+      var an = Math.atan2(best.x - B.x, best.z - B.z) + gs() * err, v2 = clamp(best.v, 7, 18) * (1 + gs() * err); launch(a, Math.sin(an) * v2, .2, Math.cos(an) * v2); sent(a, to);
+    }
+    function sent(a, to) {
       B.to = to; if (a.team === 0 && F.on && sw() && !to.gk) setCtl(to); if (F.on && a === ctl && R() < .3) X.say(nearest(0, B.x, B.z, ctl) || a, '우리 편', '나이스 패스!', 1.4);
     }
     // ax: 골대에서 노리는 x, c: 세기 0~1
@@ -64,7 +77,7 @@
     }
     /* ---------- 내가 누르는 단추 ---------- */
     function aimDir() { if (F.view) { var s = X.stick(); if (hyp(s.f, s.r) > .25) { var c = Math.cos(F.camYaw), n = Math.sin(F.camYaw), x = n * s.f - c * s.r, z = c * s.f + n * s.r, l = hyp(x, z); return [x / l, z / l]; } } return [Math.sin(me.yaw), Math.cos(me.yaw)]; }
-    function mateIn(d, want) { var b = null, bs = -9; team.forEach(function (a) { if (a.team || a === ctl || a.gk) return; var dx = a.x - me.x, dz = a.z - me.z, l = hyp(dx, dz); if (l < 2.5) return; var c = (dx * d[0] + dz * d[1]) / l; if (c < .45) return; var s = c * 2.2 - (want == null ? Math.abs(l - 11) / 26 : Math.abs(l - want) / 16) + lane(B, a, 1) * .12; if (s > bs) { bs = s; b = a; } }); return b; }
+    function mateIn(d, want) { var b = null, bs = -9; team.forEach(function (a) { if (a.team || a === ctl || a.gk) return; var dx = a.x - me.x, dz = a.z - me.z, l = hyp(dx, dz); if (l < 2.5) return; var c = (dx * d[0] + dz * d[1]) / l; if (c < .45) return; var s = c * 2.6 - (want == null ? Math.abs(l - 11) / 26 : Math.abs(l - want) / 16) + Math.min(3, lane(B, a, 1)) * .3; if (s > bs) { bs = s; b = a; } }); return b; }
     function lane(o, to, t) { var m = 4, dx = to.x - o.x, dz = to.z - o.z, L = dx * dx + dz * dz || 1; team.forEach(function (q) { if (q.team !== t) return; var k = clamp(((q.x - o.x) * dx + (q.z - o.z) * dz) / L, 0, 1), d = hyp(o.x + dx * k - q.x, o.z + dz * k - q.z); if (k > .08 && d < m) m = d; }); return m; }
     function act(k, c) {
       var d = aimDir(), to; if (F.sp && F.sp.taker === ctl) { if (F.sp.ready) takeSp(k, c, d); return; } if (F.own !== ctl) { F.buf = { k: k, c: c, t: 1.1 }; return; }
@@ -83,7 +96,7 @@
     };
     F.up = function (b) { if (!ctl) return; var k = b === 'A' ? 'shot' : 'long'; if (F.ch !== k) return; var c = F.chg; stopCharge(); act(k, clamp(c, .12, 1)); };
     function stopCharge() { F.ch = null; F.chg = 0; X.pow(null); }
-    function tackle() { if (F.lg > 0 || F.lgc > 0) return; F.lg = .38; F.lgc = 1.7; F.hit = false; ctl.slide = .01; snd.jump(); }
+    function tackle() { if (F.lg > 0 || F.lgc > 0) return; F.lg = .2; F.lgc = 1.7; F.hit = false; ctl.slide = .01; snd.jump(); }
     F.nextView = function () { F.view = (F.view + 1) % 3; camInit = false; F.camYaw = F.view === 1 ? -Math.PI / 2 : Math.PI / 2; me.pit = -.12; if (ctl) ctl.hide = F.view === 0; if (sw() && F.own && F.own.team === 0 && !F.own.gk) setCtl(F.own); };
 
     /* ---------- 세트 플레이 ---------- */
@@ -109,9 +122,9 @@
       if (F.sp) { h = F.sp.type === 'corner' && a.no > 3 ? [p.cx + SLOT[a.no][0] * .45 + (a.no === 5 ? 2 : 0), goalZ(F.sp.team) - dirOf(F.sp.team) * (F.sp.team === t ? 5.5 + a.no % 3 * 1.6 : 4 + a.no % 3 * 1.5)] : home(a); if (F.sp.team !== t) { var q = hyp(h[0] - F.sp.x, h[1] - F.sp.z); if (q < 4.5) { h[0] += (p.cx - F.sp.x) * .15; h[1] -= d * 3; } } go(a, h[0], h[1], v); return; }
       if (F.own === a) { a.th -= dt; a.hold = (a.hold || 0) + dt; carry(a, dt, L, gz, d); return; } a.hold = 0;
       if (chaser) { if (F.own) { var o = F.own, near1 = hyp(a.x - B.x, a.z - B.z) < 2.6 && F.ownT > (t ? LV.wait : .8), wait = .7, ox = o.x + (p.cx - o.x) * .06, oz = o.z - d * wait; if (near1) { ox = B.x; oz = B.z; } go(a, ox, oz, v * (F.press > 0 && t === 0 ? 1.12 : 1)); } else { h = meet(a); go(a, h[0], h[1], v * 1.05); } return; }
-      if (B.to === a && !F.own) { h = meet(a); go(a, h[0], h[1], v * 1.08); return; }
+      if (B.to === a && !F.own) { h = meet(a); go(a, h[0], h[1], v * (t ? 1.08 : 1.3)); return; }
       h = home(a); var poss = F.own && F.own.team === t;
-      if (poss) { a.rt = (a.rt || 0) - dt; if (a.rt < 0) { a.rt = 1.5 + R() * 2.5; a.ro = (R() - .5) * 7; a.rd = a.no > 3 && R() < .5 ? 5 : 0; } h[0] += a.ro || 0; h[1] += d * (a.rd || 0); if (lane(F.own, a, 1 - t) < 1.2) h[0] += (a.x < p.cx ? -1 : 1) * 3; }
+      if (poss) { a.rt = (a.rt || 0) - dt; if (a.rt < 0) { a.rt = 1.5 + R() * 2.5; a.ro = (R() - .5) * 7; a.rd = a.no > 3 && R() < .5 ? 5 : 0; } h[0] += a.ro || 0; h[1] += d * (a.rd || 0); if (lane(F.own, a, 1 - t) < (t ? 1.2 : 2)) { if (t) h[0] += (a.x < p.cx ? -1 : 1) * 3; else { var e1 = lane(F.own, { x: a.x - 3.5, z: a.z }, 1), e2 = lane(F.own, { x: a.x + 3.5, z: a.z }, 1); h[0] = a.x + (e1 > e2 ? -3.5 : 3.5); } } }
       else { var m = null, md = 7; team.forEach(function (q) { if (q.team === t || q.gk) return; var g = hyp(q.x - h[0], q.z - h[1]); if (g < md) { md = g; m = q; } }); if (m) { var k = t ? .3 : .45; h[0] += (m.x - h[0]) * k; h[1] += (m.z - d * 2.2 - h[1]) * k; } }
       go(a, clamp(h[0], p.x0 + 1, p.x1 - 1), clamp(h[1], p.z0 + 2, p.z1 - 2), v * (hyp(h[0] - a.x, h[1] - a.z) > 5 ? .92 : .62));
     }
@@ -156,8 +169,8 @@
     function touch(h) {
       var i, a, b = null, bd = 9; for (i = 0; i < 16; i++) { a = team[i]; if (a.nt > 0 || a.stun > 0) continue; var dx = B.x - a.x, dz = B.z - a.z, d = hyp(dx, dz), v = hyp(B.vx, B.vz);
         if (a.gk && Math.abs(a.x - p.cx) < 11.5 && Math.abs(a.z - ownZ(a.team)) < 11 && F.last !== a) { var rx = a.dive ? (a.team ? LV.arm : 1.15) : .8, sd = a.dive ? dx * a.dive.s : Math.abs(dx); if (Math.abs(dz) < .55 && sd > -.4 && sd < rx && B.y < (a.dive ? 1.75 : 2.05)) { if (B.shot && a.tst === B) { } if (a.chk === F.shots && B.shot) continue; a.chk = F.shots; if (!B.shot || R() < (v < 13 ? .97 : LV.save - (v - 13) * .012)) { F.saves = (F.saves || 0) + 1; if (v < 17.5 || R() < .35) { gain(a); if (F.on && B.shot === false && v > 12) X.crowd('아, 아깝다!'); } else { F.last = a; a.nt = .5; B.vx = (dx >= 0 ? 1 : -1) * (4 + R() * 5); B.vz *= -.22; B.vy = 2 + R() * 2; B.shot = false; snd.bounce(); X.crowd('아, 아깝다!'); } return; } } continue; }
-        var rc = a === ctl ? (F.view ? .85 : 1.15) : .62, top = a === ctl ? 1.35 : 1.15; if (d < rc && B.y < top && d < bd) { bd = d; b = a; } else if (d < .6 && B.y >= top && B.y < 1.75 && a.nt <= 0) { head(a); return; } }
-      if (!b) return; var sp = hyp(B.vx, B.vz); if (B.to !== b && b !== ctl && sp > 11 && R() < .55) { b.nt = .4; if (bd < .42) { B.vx *= -.2 + R() * .5; B.vz *= -.25; B.vy = 1.5 * R(); F.last = b; B.shot = false; snd.bounce(); } return; } gain(b);
+        var rc = B.to === a && !a.team ? 1.2 : a === ctl ? (F.view ? .85 : 1.15) : .62, top = a === ctl ? 1.35 : 1.15; if (d < rc && B.y < top && d < bd) { bd = d; b = a; } else if (d < .6 && B.y >= top && B.y < 1.75 && a.nt <= 0) { head(a); return; } }
+      if (!b) return; var sp = hyp(B.vx, B.vz); if (b.team && B.to && !B.to.team && sp > 4 && R() > LV.cut) { b.nt = .5; return; } if (B.to !== b && b !== ctl && sp > 11 && R() < .55) { b.nt = .4; if (bd < .42) { B.vx *= -.2 + R() * .5; B.vz *= -.25; B.vy = 1.5 * R(); F.last = b; B.shot = false; snd.bounce(); } return; } gain(b);
     }
     function head(a) { var gz = goalZ(a.team), dg = hyp(gz - a.z, p.cx - a.x); a.jump = .22; a.hj = .4; a.nt = .5; var buf = a === ctl && F.buf; if (a === ctl && !buf && hyp(B.vx, B.vz) < 9) { B.vx *= .2; B.vz *= .2; B.vy = .5; F.last = a; return; } if (dg < 11 && (a !== ctl || buf)) { F.buf = null; shoot(a, p.cx + (R() - .5) * 5, .2, a === ctl ? .05 : .1); B.vx *= .72; B.vz *= .72; } else { var an = Math.atan2((R() - .5) * 14, dirOf(a.team) * 8); launch(a, Math.sin(an) * 7, 2.6, Math.cos(an) * 7); B.shot = false; } a.kick = 0; }
 
@@ -181,7 +194,7 @@
       var i, a; if (F.st === 'play') { F.t -= dt; if (F.t <= 0 && !(B.shot && !F.own)) { F.t = 0; F.own = null; B.vx = B.vz = 0; stopCharge(); if (F.half === 1) { F.st = 'half'; F.w = 3.4; if (F.on) { snd.whistle(); X.popup('전반 끝! 잠깐 쉬고 후반전', 3); } } else finish(); } } else if (F.st !== 'dead') { F.w -= dt; if (F.w <= 0) next(); }
       if (F.press > 0) F.press -= dt; if (F.buf && (F.buf.t -= dt) < 0) F.buf = null; if (F.call && (F.ct2 = (F.ct2 || 0) + dt) > 2.5) { F.call = 0; F.ct2 = 0; } if (!F.call) F.ct2 = 0;
       if (F.ch && F.on) { F.chg = Math.min(1, F.chg + dt / .95); X.pow(F.chg, F.ch === 'shot' ? .5 : .5, F.ch); }
-      F.freeze = F.st === 'kick' || F.st === 'half' || F.st === 'end' || !!(F.sp && F.sp.taker === ctl && F.sp.t > .7);
+      F.freeze = F.st === 'kick' || F.st === 'half' || F.st === 'end' || !!(F.sp && F.sp.taker === ctl && F.sp.t > .7) || F.lg > 0 || !!(ctl && ctl.slide > .15);
       // 나 → 내 선수
       if (ctl) { assist(dt); ctl.x = me.x; ctl.z = me.z; ctl.y = me.on ? 0 : me.y; ctl.spd = me.spd; ctl.ph += me.spd * dt * 4.4; ctl.ry = me.yaw; ctl.vx = Math.sin(me.yaw) * me.spd; ctl.vz = Math.cos(me.yaw) * me.spd; ctl.hide = F.view === 0; }
       setPiece(dt);
@@ -202,7 +215,7 @@
       a.x += a.vx * dt; a.z += a.vz * dt; a.spd = hyp(a.vx, a.vz); a.ph += a.spd * dt * 4.4; var r2 = a.spd > .8 && !(a.gk && a.spd < 3.6) ? Math.atan2(a.vx, a.vz) : Math.atan2(B.x - a.x, B.z - a.z); a.ry += angd(r2, a.ry) * Math.min(1, dt * 9);
     }
     function assist(dt) {       // 초보 도움: 나에게 오는 공은 가만히 있어도 마중 나가고, 1인칭은 공 쪽을 봐 준다
-      var s = X.stick(), idle = hyp(s.f, s.r) < .15; if (F.freeze) return; if (!F.own && B.to === ctl && idle) { var h = meet(ctl), dx = h[0] - me.x, dz = h[1] - me.z, d = hyp(dx, dz); if (d > .2) { var v = Math.min(4.6, d * 4) * dt; me.x += dx / d * v; me.z += dz / d * v; me.spd = v / dt; if (F.view) me.yaw += angd(Math.atan2(dx, dz), me.yaw) * Math.min(1, dt * 9); } }
+      var s = X.stick(), idle = hyp(s.f, s.r) < .15; if (F.freeze) return; if (!F.own && B.to === ctl) { var h = meet(ctl), dx = h[0] - me.x, dz = h[1] - me.z, d = hyp(dx, dz); if (d > .2) { var v = Math.min(idle ? 5.4 : 5, d * 4) * dt; me.x += dx / d * v; me.z += dz / d * v; if (idle) me.spd = v / dt; if (F.view && idle) me.yaw += angd(Math.atan2(dx, dz), me.yaw) * Math.min(1, dt * 9); } }
       if (!F.view && !X.looking()) { if (F.own === ctl) { me.yaw -= s.r * dt * 1.5; me.pit += (-.3 - me.pit) * Math.min(1, dt * 2.5); } else { var a = angd(Math.atan2(B.x - me.x, B.z - me.z), me.yaw); me.yaw += clamp(a, -1, 1) * Math.min(1, dt * 3.2); me.pit += ((hyp(B.x - me.x, B.z - me.z) < 3 ? -.34 : -.1) - me.pit) * Math.min(1, dt * 2.5); } }
       if (F.view && F.own !== ctl && idle && me.spd < .4) me.yaw += angd(Math.atan2(B.x - me.x, B.z - me.z), me.yaw) * Math.min(1, dt * 6);
     }
@@ -211,7 +224,7 @@
     }
     function win(a, o, clean) { o.stun = o === ctl ? .35 : .7; o.nt = .6; snd.kick(); if (clean) gain(a); else { F.own = null; F.last = a; var an = R() * 6.28; B.vx = Math.sin(an) * 4; B.vz = Math.cos(an) * 4; B.vy = 1; } stopCharge(); }
     function lunge(dt) {
-      if (F.lgc > 0) F.lgc -= dt; if (!ctl) return; if (F.lg > 0) { F.lg -= dt; ctl.slide = Math.min(1, ctl.slide + dt * 7); var v = 7.6 * dt; me.x += Math.sin(me.yaw) * v; me.z += Math.cos(me.yaw) * v; var o = F.own; if (o && o.team === 1 && !F.hit && (hyp(B.x - me.x, B.z - me.z) < 1.15 || hyp(o.x - me.x, o.z - me.z) < .85)) { F.hit = true; if (R() < (Math.abs(angd(me.yaw, o.ry)) < 1 ? .28 : .5)) { win(ctl, o, R() < .7); X.crowd('잘한다, 잘한다!'); } } } else if (ctl.slide > 0) { if (ctl.slide >= .99 && F.own !== ctl) ctl.stun = .55; ctl.slide = Math.max(0, ctl.slide - dt * 3.5); }
+      if (F.lgc > 0) F.lgc -= dt; if (!ctl) return; if (F.lg > 0) { F.lg -= dt; ctl.slide = Math.min(1, ctl.slide + dt * 9); var v = 6.5 * dt; me.x += Math.sin(me.yaw) * v; me.z += Math.cos(me.yaw) * v; var o = F.own; if (o && o.team === 1 && !F.hit && (hyp(B.x - me.x, B.z - me.z) < 1.15 || hyp(o.x - me.x, o.z - me.z) < .85)) { F.hit = true; if (R() < (Math.abs(angd(me.yaw, o.ry)) < 1 ? .28 : .5)) { win(ctl, o, R() < .7); X.crowd('잘한다, 잘한다!'); } } } else if (ctl.slide > 0) { if (ctl.slide >= .99 && F.own !== ctl) ctl.stun = .55; ctl.slide = Math.max(0, ctl.slide - dt * 3.5); }
     }
     function setPiece(dt) {
       var s = F.sp; if (!s) return; s.t += dt; var a = s.taker; if (s.t < .7) { B.x += B.vx * dt * .5; B.z += B.vz * dt * .5; return; } B.vx = B.vy = B.vz = 0; B.x = s.x; B.z = s.z; B.y = s.type === 'throw' ? 1.62 : .11; var inx = s.x + (s.type === 'throw' ? (s.x < p.cx ? -.25 : .25) : s.type === 'corner' ? (s.x < p.cx ? -.5 : .5) : 0), inz = s.z + (s.type === 'corner' ? (s.z < p.cz ? -.5 : .5) : s.type === 'goal' ? -dirOf(s.team) * .9 : 0), ry = Math.atan2(p.cx - inx, (s.type === 'throw' ? s.z : s.type === 'corner' ? goalZ(s.team) - dirOf(s.team) * 6 : 0) - inz);
