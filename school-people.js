@@ -34,20 +34,21 @@
     geo.suit[0][0].rotateX(-.12); geo.suit[0][0].translate(0, .655, .068); geo.tie[0][0].rotateX(-.12); geo.tie[0][0].translate(0, .645, .074);
     geo.glass[0][0].translate(-.04, .002, .114); geo.glass[1][0].translate(.04, .002, .114); geo.glass[2][0].translate(0, .004, .118);
     var L = new T.MeshLambertMaterial({ vertexColors: true }), F0 = new T.MeshLambertMaterial({ map: face(0) }), F1 = new T.MeshLambertMaterial({ map: face(1) });
-    var add = function (k, g, m) { var o = new T.InstancedMesh(g, m, k.slice(0, 3) === 'leg' || k === 'arm' || k === 'hand' || k === 'glove' ? MAX * 2 : MAX); o.frustumCulled = false; o.count = 0; o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.setColorAt(0, col); scene.add(o); parts[k] = { m: o, n: 0 }; };
+    var add = function (k, g, m, mx) { var o = new T.InstancedMesh(g, m, mx || (k.slice(0, 3) === 'leg' || k === 'arm' || k === 'hand' || k === 'glove' ? MAX * 2 : MAX)); o.frustumCulled = false; o.count = 0; o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.setColorAt(0, col); scene.add(o); parts[k] = { m: o, n: 0 }; };
     for (var k in geo) { var g = merge(geo[k].map(function (e) { return Array.isArray(e) ? e : [e]; })); if (k === 'head') { add('head', g, F0); add('headA', g.clone(), F1); } else add(k, g, L); }
-    var sh = new T.CircleGeometry(.24, 14); sh.rotateX(-Math.PI / 2); add('shadow', sh, new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .22, depthWrite: false }));
+    var sh = new T.CircleGeometry(.24, 14); sh.rotateX(-Math.PI / 2); P.kit = { put: put, add: function (k, gs, n) { add(k, merge(gs), L, n); } }; add('shadow', sh, new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .22, depthWrite: false }));
   };
   function put(k, m, c) { var p = parts[k]; if (p.n >= p.m.instanceMatrix.count) return; p.m.setMatrixAt(p.n, m); if (c != null) { col.setHex(c); p.m.setColorAt(p.n, col); } p.n++; }
   function rx(m, a, x, y, z) { var c = Math.cos(a), s = Math.sin(a); return m.set(1, 0, 0, x, 0, c, -s, y, 0, s, c, z, 0, 0, 0, 1); }
   function rxz(m, a, b, x, y, z) { var ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); return m.set(cb, -sb, 0, x, ca * sb, ca * cb, -sa, y, sa * sb, sa * cb, ca, z, 0, 0, 0, 1); }
   P.draw = function (cam, t, fx, fy, fz) {
     var k, i; fx = fx || 0; fy = fy || 0; fz = fz || 0; for (k in parts) parts[k].n = 0;
-    for (i = 0; i < P.list.length; i++) {
-      var a = P.list[i]; if (a.hide) continue; var dx = a.x - cam.x, dz = a.z - cam.z; if (dx * fx + dz * fz + (a.y - cam.y) * fy < -2.5 || dx * dx + dz * dz > 9000 || Math.abs(a.y - cam.y) > (cam.y > 8 && a.y < 2 && fy < -.15 ? 30 : 7) && dx * dx + dz * dz > 100) continue;
+    var LS = P.only || P.list; for (i = 0; i < LS.length; i++) {
+      var a = LS[i]; if (a.hide) continue; var dx = a.x - cam.x, dz = a.z - cam.z; if (dx * fx + dz * fz + (a.y - cam.y) * fy < -2.5 || dx * dx + dz * dz > 9000 || Math.abs(a.y - cam.y) > (cam.y > 8 && a.y < 2 && fy < -.15 ? 30 : 7) && dx * dx + dz * dz > 100) continue;
       var h = a.h, c = Math.cos(a.ry), s = Math.sin(a.ry), y = a.y + (a.jump || 0), sit = a.sit ? .19 * h : 0, w = a.wide || 1;
       M.set(c * h * w, 0, s * h * w, a.x, 0, h, 0, y - sit + .0, -s * h * w, 0, c * h * w, a.z, 0, 0, 0, 1);
       A1.makeTranslation(a.x, a.y + .03, a.z); put('shadow', A1);
+      if (a.mo && P.moDraw && P.moDraw(a, M, t)) continue;   // 축구 선수 몸동작 (school-soccer.js)
       if (a.roll) { A1.makeTranslation(0, .06, 0); M.multiply(A1); A1.makeRotationZ(a.roll); M.multiply(A1); } if (a.slide) { A1.makeRotationX(-1.12 * a.slide); M.multiply(A1); }
       var sp = a.spd || 0, sw = Math.min(1, sp / 2.2) * .75, ph = a.ph, l = Math.sin(ph) * sw, lx = a.sit ? -1.5 : 0;
       for (var q = -1; q <= 1; q += 2) { rx(A1, a.sit ? lx : q * l + (a.kick && q > 0 ? -Math.sin(a.kick * 3.1416) * 1.6 : 0) + (a.slide && q > 0 ? -.35 : 0), q * .05, .435, 0); A2.multiplyMatrices(M, A1); put('legL', A2, a.pants); }
