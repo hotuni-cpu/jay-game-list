@@ -378,6 +378,14 @@
     pic(z, 'screen', 256, 144, function (g) { g.fillStyle = '#123a6b'; g.fillRect(0, 0, 256, 144); g.fillStyle = '#ffd166'; g.font = '700 34px "Jua",sans-serif'; g.textAlign = 'center'; g.fillText('양지 학예회', 128, 66); g.fillStyle = '#fff'; g.font = '20px sans-serif'; g.fillText('노래 · 춤 · 연극', 128, 104); }, [r.x0 + .1, y + 1.8, r.Z(5.2)], 4, 2.2, 90);
     for (i = 0; i < 5; i++) for (j = 0; j < 6; j++) chair(z, r.X(5 + i * 2), r.Z(2 + j * 1.05), y, 0xb1303c, 270); r.teach = { x: r.X(3.4), z: r.Z(4), ry: Math.PI / 2 };
   };
+  FURN.pong = function (r, z) {                            // 탁구장: 실제 크기 탁구대(2.74 x 1.525m)
+    var y = r.y, x = (r.x0 + r.x1) / 2, c = r.Z(4.7), h = .72, a = .7625, l = 1.37, t = y + h, W1 = 0xffffff; W.pong = { x: x, z: c, y: y, h: h, room: r };
+    flat(z, 'flat', r.x0 + .25, Math.min(r.Z(1.75), r.Z(8.8)), r.x1 - .25, Math.max(r.Z(1.75), r.Z(8.8)), y + .02, 0xb5483a);
+    box(z, 'flat', x - a, t - .03, c - l, x + a, t, c + l, 0x1f5fa8, ''); [-a, a - .02].forEach(function (d) { flat(z, 'flat', x + d, c - l, x + d + .02, c + l, t + .002, W1); }); [-l, l - .02].forEach(function (d) { flat(z, 'flat', x - a, c + d, x + a, c + d + .02, t + .002, W1); }); flat(z, 'flat', x - .003, c - l, x + .003, c + l, t + .002, W1);
+    [-1, 1].forEach(function (i) { [-1, 1].forEach(function (j) { box(z, 'flat', x + i * .6 - .025, y, c + j * 1.05 - .025, x + i * .6 + .025, t - .03, c + j * 1.05 + .025, 0x3a4450, 'tb'); }); box(z, 'flat', x + i * .84 - .012, t - .05, c - .012, x + i * .84 + .012, t + .155, c + .012, 0x20262d, ''); });
+    [0, 1, 2, 3].forEach(function (i) { box(z, 'flat', x - .84, t + .012 + i * .032, c - .002, x + .84, t + .02 + i * .032, c + .002, 0x2b3440, ''); }); for (var i = 0; i < 29; i++) box(z, 'flat', x - .84 + i * .06 - .002, t, c - .002, x - .84 + i * .06 + .002, t + .14, c + .002, 0x2b3440, 'tb'); box(z, 'flat', x - .84, t + .138, c - .004, x + .84, t + .1525, c + .004, W1, ''); solid(x - a, c - l, x + a, c + l, y, t);
+    label(z, '양지 탁구장', [x, y + 2.35, r.Z(r.D - .12)], 3, .6, r.s > 0 ? 180 : 0, '#1f5fa8', '#fff');
+  };
   FURN.library = function (r, z) {
     var y = r.y, i, q; for (i = 0; i < 2; i++) shelf(z, r.X(3.1 + i * 2.1), r.Z(5), r.X(3.5 + i * 2.1), r.Z(8.4), y, 1.75, 'z', true); shelf(z, r.x1 - .5, r.Z(2), r.x1 - .1, r.Z(8), y, 2, 'z', true);
     tableBox(z, r.X(3.2), r.Z(2.3), r.X(6.6), r.Z(3.3), y, .68, 0xf0c98a); r.kidsAt = []; for (q = 0; q < 4; q++) { chair(z, r.X(3.6 + q * .85), r.Z(1.85), y, 0x57b6a6, r.s > 0 ? 0 : 180); chair(z, r.X(3.6 + q * .85), r.Z(3.8), y, 0x57b6a6, r.s > 0 ? 180 : 0); if (q % 2) r.kidsAt.push({ x: r.X(3.6 + q * .85), z: r.Z(3.8), ry: Math.PI, sit: 1 }); }
@@ -577,7 +585,7 @@
     var MID = [{ t: 'principal', n: '교장실', w: 9 }, { t: 'office', n: '교무실', w: 9 }, { t: 'nurse', n: '보건실', w: 9 }, { t: 'library', n: '도서관', w: 9 }, { t: 'computer', n: '컴퓨터실', w: 9 }, { t: 'artroom', n: '미술실', w: 9 }];
     for (lv = LOW; lv <= TOP; lv++) {
       // 서쪽 → 동쪽: 계단, 10~6반, 엘리베이터, 가운데 계단, 교장실 자리, 5~1반, 화장실, 계단(교문 쪽)
-      var west = lv === LOW ? [{ t: 'cook', n: '요리 실습실', w: 12 }, { t: 'aud', n: '시청각실', w: 20 }] : lv === TOP ? [{ t: 'box', n: '복싱장', w: 12 }, { t: 'kids', n: '키즈카페', w: 10 }, { t: 'fit', n: '헬스장', w: 10 }] : cls(lv + 1, 10, 6, 6.4);
+      var west = lv === LOW ? [{ t: 'cook', n: '요리 실습실', w: 12 }, { t: 'aud', n: '시청각실', w: 13.4 }, { t: 'pong', n: '탁구장', w: 6.6 }] : lv === TOP ? [{ t: 'box', n: '복싱장', w: 12 }, { t: 'kids', n: '키즈카페', w: 10 }, { t: 'fit', n: '헬스장', w: 10 }] : cls(lv + 1, 10, 6, 6.4);
       var east = lv === LOW ? [{ t: 'cafe', n: '별다방 카페', w: 11 }, { t: 'lunch', n: '급식실', w: 30 }] : lv === TOP ? [{ t: 'music', n: '음악실', w: 14 }, { t: 'science', n: '과학실', w: 14 }, { t: 'play', n: '놀이방', w: 13 }] : [MID[lv]].concat(cls(lv + 1, 5, 1, 6.4));
       row('S', lv, X0, 50, 59, 48.25, [ST].concat(west, [LF, ST], east, [WC, ST]));
       corridor('S', lv, X0, 36, 46.5, 50, 46.5, lv ? [] : [{ a: -7.1, b: -3.9, lo: 0, hi: 2.6 }], [{ x: X0, door: !lv }, { x: 36, door: !lv }]);

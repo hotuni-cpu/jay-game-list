@@ -20,7 +20,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .chip{height:40px;display:flex;align-items:center;gap:7px;padding:0 13px;border-radius:12px;background:rgba(23,82,76,.86);color:#fff;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chip b{color:var(--sun);font-weight:400;font-size:20px}
 #goal{pointer-events:auto;margin-left:auto;border:3px solid #e8703a;height:46px;margin-top:-3px;font-size:19px;background:rgba(255,250,234,.96);color:var(--deep);touch-action:none}
-#goal2{position:fixed;z-index:6;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);height:46px;border:3px solid #e8703a;font-family:"Jua",sans-serif;font-size:19px;background:rgba(255,250,234,.96);color:var(--deep);touch-action:none}.soc #goal2{visibility:hidden}
+#goal2{position:fixed;z-index:6;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);height:46px;border:3px solid #e8703a;font-family:"Jua",sans-serif;font-size:19px;background:rgba(255,250,234,.96);color:var(--deep);touch-action:none}.soc #goal2,.pong #goal2,.pong #A,.pong #goal,.pong #stick,.pong #aiBtn{visibility:hidden}.pong #B{width:auto;height:44px;border-radius:12px;border:0;padding:0 14px;top:calc(env(safe-area-inset-top,0px) + 58px);bottom:auto;right:calc(env(safe-area-inset-right,0px) + 8px);background:rgba(23,48,60,.86);white-space:nowrap}.pong #Z{visibility:visible;top:calc(env(safe-area-inset-top,0px) + 108px)!important;height:44px}#pgt{display:none;position:fixed;z-index:4;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);max-width:96vw;padding:3px 14px;border-radius:12px;background:rgba(10,20,45,.72);color:#fff;font:400 clamp(13px,2.7vmin,17px)/1.35 "Jua",sans-serif;text-align:center;word-break:keep-all;pointer-events:none}#pgt b{font-weight:400;color:#ffd166}.pong #pgt{display:block}#pgd{position:fixed;z-index:4;width:120px;height:120px;margin:-60px;border-radius:50%;pointer-events:none;opacity:0;background:conic-gradient(var(--c,#ff6a2a) calc(var(--p,0)*360deg),rgba(255,255,255,.35) 0);-webkit-mask:radial-gradient(circle,transparent 46px,#000 47px);mask:radial-gradient(circle,transparent 46px,#000 47px)}#pgd.on{opacity:1}
 #goal.on,#goal2.on{background:#e8703a;color:#fff}
 .en{width:76px;height:16px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden;display:block}.en i{display:block;height:100%;width:100%;background:#8fe07a;border-radius:8px}.en i.low{background:#ff7d6b}
 #mapBtn{pointer-events:auto;border:0;background:var(--sun);color:#3a2a10}
@@ -216,7 +216,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
   <div id="users"></div>
   <div id="pin"><b id="pd"></b><div id="pk"></div></div>
   <div id="newu"><input id="un" maxlength="8" placeholder="이름" autocomplete="off"><button class="ub b" id="ub"><b>남자</b></button><button class="ub g" id="ug"><b>여자</b></button><button class="ub add" id="ux">돌아가기</button></div>
-  <small style="color:#23413d;font-size:12px">학교 둘레 © OpenStreetMap contributors · 목소리 Qwen3-TTS, Supertonic 2, Kokoro · 복습 ts-fsrs · 축구 동작 Quaternius(CC0) · v2026-12-24 20:14</small>
+  <small style="color:#23413d;font-size:12px">학교 둘레 © OpenStreetMap contributors · 목소리 Qwen3-TTS, Supertonic 2, Kokoro · 복습 ts-fsrs · 탁구 Octo Pong(MIT) 참고 · 축구 동작 Quaternius(CC0) · v2026-12-24 21:01</small>
 </div>
 
 <div class="full" id="quiz"><div class="board" id="bd">
@@ -243,7 +243,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 <script src="school-world.js"></script>
 <script src="school-people.js"></script>
 <script src="school-fish.js"></script>
-<script src="school-food.js"></script><script src="school-soccer.js"></script>
+<script src="school-food.js"></script><script src="school-soccer.js"></script><script src="school-pong.js"></script>
 <script src="school-game.js"></script>
 </body>
 </html>
