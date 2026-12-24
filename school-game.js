@@ -199,7 +199,7 @@
   function sticks() { if (busy) return { f: 0, r: 0 }; return { f: clamp((key.KeyW || key.ArrowUp ? 1 : 0) - (key.KeyS || key.ArrowDown ? 1 : 0) - stick.y, -1, 1), r: clamp((key.KeyD || key.ArrowRight ? 1 : 0) - (key.KeyA || key.ArrowLeft ? 1 : 0) + stick.x, -1, 1) }; }
   function crowdSay(t) { if (!AC || now - crowdAt < (t === '와아! 골이다!' ? .3 : 2.4)) return; var d = Math.hypot(me.x - W.pitch.cx, me.z - W.pitch.cz); if (!F || !F.on || quiz) return; crowdAt = now; speakKo('crowd', 'crowd', t, null, null, .5 * Math.min(1, 34 / Math.max(34, d))); }
   function socSnd() { var o = {}; Object.keys(snd).forEach(function (k) { o[k] = function () { if (F && F.on) snd[k](); }; }); return o; }   // 축구장을 떠나면 축구 소리는 나지 않는다
-  function soccerInit() { F = window.Soccer({ T: T, W: W, P: P, me: me, S: S, snd: socSnd(), viewed: function () { viewed(); }, hush: function () { stopVoice('crowd'); vNow.crowdT = null; }, scene: sc, cam: cam, ball: ball, save: save, hud: hud, popup: popup, pow: pow, stick: sticks, looking: function () { return look.id !== null && look.drag && now - look.mv < 1.2 || document.pointerLockElement === cv; }, crowd: crowdSay, say: say, meCall: function () { speakKo('me', 'me', '여기! 패스해!'); } }); F.init(); }
+  function soccerInit() { F = window.Soccer({ T: T, W: W, P: P, me: me, S: S, snd: socSnd(), drumLoad: function () { dkLoad(); }, drum: function () { goalDrum(); }, viewed: function () { viewed(); }, hush: function () { stopVoice('crowd'); vNow.crowdT = null; }, scene: sc, cam: cam, ball: ball, save: save, hud: hud, popup: popup, pow: pow, stick: sticks, looking: function () { return look.id !== null && look.drag && now - look.mv < 1.2 || document.pointerLockElement === cv; }, crowd: crowdSay, say: say, meCall: function () { speakKo('me', 'me', '여기! 패스해!'); } }); F.init(); }
 
   /* ---------- 놀이 2: 농구 ---------- */
   var K = { on: false, t: 0, s: 0, ch: 0, fly: null }, bx = { x: 0, y: 0, z: 0 };
@@ -419,6 +419,8 @@
   function dkStop() { (DK.live || []).forEach(function (o) { try { if (o.t > AC.currentTime) o.s.stop(); } catch (e) { } }); DK.live = []; }
   // 네 박자 드럼: h = 반 박 번호(음수는 시작 전 스틱 딱 딱 딱 딱)
   function groove(h, t) { var w = h % 2 === 0, b = ((h / 2) % 4 + 4) % 4; if (h < 0) { if (w && h >= -8) dk('stick', t, 1) || tone(1175, Math.max(0, t - AC.currentTime), .05, .14); return; } dk('hh', t, w ? .5 : .32); if (!w) return; if (b === 0 || b === 2) dk('kick', t, b ? .85 : 1); else dk('snare', t, .9); }
+  // 축구 골 드럼: 녹음된 드럼 그대로, 서로 겹쳐도 깨지지 않게 작게 나눠 친다
+  function goalDrum() { if (!AC || !DK.kick) return; var t = AC.currentTime + .12, b = .15; [[0, 'snare', .4], [1, 'snare', .45], [2, 'kick', .55], [3, 'snare', .5], [4, 'snare', .5], [5, 'kick', .55], [6, 'snare', .6], [7, 'snare', .65], [8, 'kick', .6], [8, 'crash', .4], [10, 'kick', .55], [11, 'kick', .55], [12, 'snare', .65], [14, 'kick', .6], [16, 'snare', .65], [16.02, 'crash', .35]].forEach(function (e) { dk(e[1], t + e[0] * b, e[2]); }); }
   function drum(i) { if (dk(['kick', 'snare', 'hh'][i], 0, [1, .95, .7][i])) return; if (i === 0) { tone(150, 0, .22, .6, 'sine', 48); hiss(0, .02, .2, 1800); } else if (i === 1) { hiss(0, .17, .5, 1900); tone(210, 0, .09, .25, 'triangle', 140); } else hiss(0, .05, .35, 7500); }
   function mel(s) { var t = 0, o = []; s.split(' ').forEach(function (x) { var d = x.indexOf('.') >= 0 ? .5 : 1, k = x.replace(/[^1-8]/g, ''); if (k) o.push([t, +k - 1]); t += d + (x.match(/-/g) || []).length; }); return { n: o, len: t }; }
   var SONGS = [
