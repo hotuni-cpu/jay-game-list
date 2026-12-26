@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>/* 휴대폰 브라우저(삼성 인터넷 등)가 어두운 모드로 색을 바꾸지 않게: 이 페이지가 스스로 색을 정한다고 알림 */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style></head><body>
-<title>별빛 피아노 v2026-12-26 21:22</title>
+<title>별빛 피아노 v2026-12-26 21:27</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
 <script>window.JAEY_FREE = true;   /* 별빛 피아노는 시간 제한 없음 */</script>
@@ -683,12 +683,12 @@ function visTick(t){const m=masterNow(),dt=(t-visT)/1000;visT=t;
   if(Math.abs(e)>.2*v){visB=m;return}
   visB+=dt*v*(1+Math.max(-.12,Math.min(.12,e/v*1.5)))}
 const timeOf=b=>anchorTime+(b-anchorBeat)/bps();
-const WIN={p:.08,g:.26,o:.32};
+const WIN={p:.08,g:.286,o:.32};
 const PW={e:.6,l:.5};   // 연습 모드: 이 안에서 누르면 그 음을 치려던 것으로 봐요 (점수를 준다는 뜻은 아니에요)
 /* 드럼 박자에 맞아야만 점수 (2026-12-22 수호: 「드럼소리에 맞게 치지 않으면 엑스자를 표시하고 그 박자에 안 맞으면 점수로 인정하면 안 돼」)
-   앞뒤 WIN.g(0.26초) 안이면 맞음 (2026-12-23 수호: 「너무 빡빡해, 30% 더」 0.15→0.195, 「조금 더, 너무 정확하지 않아도 되게」 → 0.26). 드럼은 기기에서 조금 늦게 들리므로, 늦은 쪽만 그만큼 더 봐줘요. */
+   앞뒤 WIN.g(0.286초, 기존 0.26초에서 10% 완화) 안이면 맞음 (2026-12-23 수호: 「너무 빡빡해, 30% 더」 0.15→0.195, 「조금 더, 너무 정확하지 않아도 되게」 → 0.26). 드럼은 기기에서 조금 늦게 들리므로, 늦은 쪽만 그만큼 더 봐줘요. */
 const heardLate=()=>Math.max(0,Math.min(.2,(ac&&(ac.outputLatency||ac.baseLatency))||0));
-const onBeat=(b,now)=>{const s=(now-b)/bps();return s>=-WIN.g&&s<=WIN.g+heardLate()};
+const onBeat=(b,now)=>{const s=(now-b)/bps();return s>=-WIN.g-1e-9&&s<=WIN.g+heardLate()+1e-9};
 const lateReach=()=>Math.max(mode==='practice'?PW.l:WIN.o*bps(),(WIN.g+heardLate()+.03)*bps());
 const earlyReach=()=>mode==='practice'?Math.max(PW.e,WIN.g*bps()):Math.max(WIN.o,.3)*bps();
 
@@ -836,7 +836,7 @@ function press(m){
   const now=beatNow();
   // 이 건반으로 치려던 음을 찾아요 (가장 가까운 것)
   let best=null,bd=1e9,near=false;const late=lateReach(),early=earlyReach();
-  for(let i=missIdx;i<notes.length&&notes[i].b<now+early;i++){const n=notes[i];if(done(n)||n.b<now-late)continue;near=true;if(n.m!==m)continue;const d=Math.abs(n.b-now);if(d<bd){bd=d;best=n}}
+  for(let i=missIdx;i<notes.length&&notes[i].b<=now+early+1e-9;i++){const n=notes[i];if(done(n)||n.b<now-late)continue;near=true;if(n.m!==m)continue;const d=Math.abs(n.b-now);if(d<bd){bd=d;best=n}}
   if(mode!=='practice'&&mode!=='rhythm')return;
   if(best&&!onBeat(best.b,now)){   // 맞는 건반이어도 드럼 박자에 안 맞으면 엑스자, 점수 없음 (그 음은 다시 칠 수 없어요)
     best.miss=true;cnt.o++;combo=0;wrongFlash[m]=performance.now();markX(m,best.b>now?'빨라요':'늦어요');updHud();return}
@@ -845,10 +845,10 @@ function press(m){
     if(near||(now>=0&&now<=lastBeat)){wrongFlash[m]=performance.now();markX(m,'');updHud()}
     return}
   best.hit=true;best.ht=performance.now();const sec=bd/bps();
-  if(mode==='practice'){const ok=sec<=WIN.p;cnt.g++;burst(m,ok);judgeText(m,ok?'딱 맞아요!':'좋아요',ok?'#ffcf5c':'#7dffc4')}
+  if(mode==='practice'){const ok=sec<=WIN.p;cnt.g++;burst(m,ok);if(ok)judgeText(m,'딱 맞아요!','#ffcf5c')}
   else{const j=sec<=WIN.p?'p':'g';cnt[j]++;combo++;maxCombo=Math.max(maxCombo,combo);
     score+={p:100,g:70}[j]+Math.min(combo,50)*2;
-    judgeText(m,{p:'최고!',g:'좋아요'}[j],{p:'#ffcf5c',g:'#7dffc4'}[j]);burst(m,j==='p')}
+    if(j==='p')judgeText(m,'최고!','#ffcf5c');burst(m,j==='p')}
   updHud();
 }
 function release(m){down[m]=Math.max(0,(down[m]||0)-1);if(!down[m]&&voices[m]){voices[m].stop(ac.currentTime+.04);voices[m]=null}}
@@ -907,8 +907,8 @@ function updHud(){
 /* ---------------- 효과 ---------------- */
 function burst(m,big){const k=KEYS[m];if(!k)return;const col=isBlack(m)?'#c9b8ff':'#ffe9a8';
   for(let i=0;i<(big?26:14);i++){const a=-Math.PI*Math.random(),sp=2+Math.random()*(big?7:4);fx.push({x:k.cx,y:G.hitY,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,l:1,c:i%3?col:'#ffcf5c',r:1.5+Math.random()*2.5})}}
-function markX(m,t){const k=KEYS[m];if(!k)return;texts.push({x:k.cx,y:G.hitY-26,t,c:'#ffffff',l:1.1,xm:true})}
-function judgeText(m,t,c){const k=KEYS[m];if(!k)return;texts.push({x:k.cx,y:G.hitY-26,t,c,l:1})}
+function markX(m,t){const k=KEYS[m];if(!k)return;texts=texts.filter(s=>s.key!==m);texts.push({x:k.cx,y:G.hitY-26,t,c:'#ffffff',l:1.1,xm:true})}
+function judgeText(m,t,c){const k=KEYS[m];if(!k)return;texts.push({x:k.cx,y:G.hitY-26,t,c,l:1,key:m})}
 
 /* ---------------- 그리기 ---------------- */
 function view(){if(song&&screen!=='#menu'){return{beat:visB,spb:1/bps(),bpb:song.bpb}}return{beat:performance.now()/1000*1.2,spb:1/1.2,bpb:4}}
@@ -1176,7 +1176,7 @@ function drawFx(dt){
   texts=texts.filter(s=>s.l>0);
   cx.textAlign='center';cx.textBaseline='middle';
   for(const s of texts){cx.globalAlpha=Math.min(1,s.l*1.5);
-    if(s.xm){const r=Math.max(15,Math.min(34,G.ww*.42)),y=s.y-r-Math.max(16,G.ww*.42);cx.lineCap='round';   // 큰 엑스자
+    if(s.xm){const r=Math.max(4,Math.min(6,G.ww*.1)),y=s.t?s.y-r-Math.max(14,G.ww*.3):s.y;cx.lineCap='round';
       for(const [lw,c] of [[r*.62,'rgba(6,9,24,.9)'],[r*.34,'#ff9a3d']]){cx.lineWidth=lw;cx.strokeStyle=c;cx.beginPath();cx.moveTo(s.x-r,y-r);cx.lineTo(s.x+r,y+r);cx.moveTo(s.x+r,y-r);cx.lineTo(s.x-r,y+r);cx.stroke()}cx.lineCap='butt'}
     if(!s.t)continue;cx.font=`${Math.max(16,G.ww*.42)}px "Do Hyeon",sans-serif`;cx.lineWidth=4;cx.strokeStyle='rgba(6,9,24,.85)';cx.strokeText(s.t,s.x,s.y);cx.fillStyle=s.c;cx.fillText(s.t,s.x,s.y)}
   cx.globalAlpha=1;
