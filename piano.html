@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>/* 휴대폰 브라우저(삼성 인터넷 등)가 어두운 모드로 색을 바꾸지 않게: 이 페이지가 스스로 색을 정한다고 알림 */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style></head><body>
-<title>별빛 피아노 v2026-12-26 00:32</title>
+<title>별빛 피아노 v2026-12-26 21:13</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
 <script>window.JAEY_FREE = true;   /* 별빛 피아노는 시간 제한 없음 */</script>
@@ -1007,12 +1007,13 @@ function drawNotes(V,t){
       if(n.hit){const p=(now-n.ht)/260;a=1-p}
       cx.globalAlpha=a;
       quad(cxk-hw,cxk+hw,s0,s1);
-      const y0=py(s0),y1=py(s1);const g=cx.createLinearGradient(0,y0,0,y1);
-      if(n.hit){g.addColorStop(0,'#fffbe8');g.addColorStop(1,'#ffcf5c')}
-      else if(black){g.addColorStop(0,'#3d3768');g.addColorStop(1,'#1b1a33')}
-      else{g.addColorStop(0,'#fffdf4');g.addColorStop(1,'rgba(240,232,205,.9)')}
-      cx.fillStyle=g;cx.fill();
-      cx.lineWidth=Math.max(1,2*s0);cx.strokeStyle=black?'rgba(201,184,255,.95)':'rgba(255,233,168,.95)';cx.stroke();
+      const y0=py(s0),y1=py(s1);const g=cx.createLinearGradient(0,y0,0,y1);cx.lineWidth=Math.max(1,2*s0);
+      if(n.hit){g.addColorStop(0,'#fffbe8');g.addColorStop(1,'#ffcf5c');cx.fillStyle=g;cx.fill();cx.strokeStyle=black?'rgba(201,184,255,.95)':'rgba(255,233,168,.95)';cx.stroke()}
+      else{ // 첫 박은 진하게, 끝으로 갈수록 옅게 — 음표마다 시작이 또렷해 2분·4분음표 길이가 구분된다 (2026-12-26 수호)
+        const e=cx.createLinearGradient(0,y0,0,y1),ua=Math.max(u0,0),ub=Math.max(u1,ua+.001),fc=black?'rgba(124,108,214,':'rgba(255,253,244,',ec=black?'rgba(214,200,255,':'rgba(255,233,168,';
+        for(let j=0;j<=4;j++){const u=ua+(ub-ua)*j/4,q=Math.min(1,Math.max(0,(u-u0)/(u1-u0)-.12)/.88),f=(1-q)*(1-q),o=y0-y1>.5?Math.min(1,Math.max(0,(y0-py(sOf(u)))/(y0-y1))):j/4;
+          g.addColorStop(o,fc+(.07+.93*f).toFixed(3)+')');e.addColorStop(o,ec+(.22+.76*f).toFixed(3)+')')}
+        cx.fillStyle=g;cx.fill();cx.strokeStyle=e;cx.stroke()}
       // 판정선 가까이 오면 빛나요
       if(!n.hit&&!n.miss&&u0<.35&&u0>-.05){cx.globalCompositeOperation='lighter';cx.globalAlpha=a*(1-u0/.35)*.5;cx.fillStyle=black?'#8f7bff':'#ffd98a';quad(cxk-hw*1.12,cxk+hw*1.12,s0,Math.min(s0,sOf(Math.max(u0,0)+.08)));cx.fill();cx.globalCompositeOperation='source-over';cx.globalAlpha=a}
       if(names&&!n.hit&&nameOf(n.m)){const fs=Math.max(8,Math.min(G.ww*.5,G.bw)*s0*.62);if(y0-y1>fs*1.05){const L=label(nameOf(n.m),black),z=fs/L.fs;cx.drawImage(L,px(cxk,s0)-L.width*z/2,y0-fs*.18-L.height*z,L.width*z,L.height*z)}}
