@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>/* 휴대폰 브라우저(삼성 인터넷 등)가 어두운 모드로 색을 바꾸지 않게: 이 페이지가 스스로 색을 정한다고 알림 */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style></head><body>
-<title>별빛 피아노 v2026-12-26 21:13</title>
+<title>별빛 피아노 v2026-12-26 21:22</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
 <script>window.JAEY_FREE = true;   /* 별빛 피아노는 시간 제한 없음 */</script>
@@ -1014,8 +1014,6 @@ function drawNotes(V,t){
         for(let j=0;j<=4;j++){const u=ua+(ub-ua)*j/4,q=Math.min(1,Math.max(0,(u-u0)/(u1-u0)-.12)/.88),f=(1-q)*(1-q),o=y0-y1>.5?Math.min(1,Math.max(0,(y0-py(sOf(u)))/(y0-y1))):j/4;
           g.addColorStop(o,fc+(.07+.93*f).toFixed(3)+')');e.addColorStop(o,ec+(.22+.76*f).toFixed(3)+')')}
         cx.fillStyle=g;cx.fill();cx.strokeStyle=e;cx.stroke()}
-      // 판정선 가까이 오면 빛나요
-      if(!n.hit&&!n.miss&&u0<.35&&u0>-.05){cx.globalCompositeOperation='lighter';cx.globalAlpha=a*(1-u0/.35)*.5;cx.fillStyle=black?'#8f7bff':'#ffd98a';quad(cxk-hw*1.12,cxk+hw*1.12,s0,Math.min(s0,sOf(Math.max(u0,0)+.08)));cx.fill();cx.globalCompositeOperation='source-over';cx.globalAlpha=a}
       if(names&&!n.hit&&nameOf(n.m)){const fs=Math.max(8,Math.min(G.ww*.5,G.bw)*s0*.62);if(y0-y1>fs*1.05){const L=label(nameOf(n.m),black),z=fs/L.fs;cx.drawImage(L,px(cxk,s0)-L.width*z/2,y0-fs*.18-L.height*z,L.width*z,L.height*z)}}
     }
   }
@@ -1046,9 +1044,9 @@ function whiteKey(k,on0,hi,t,wr){
     if(on){g.addColorStop(0,'#fff3c2');g.addColorStop(1,'#ffd36b')}else{g.addColorStop(0,'#fffdf6');g.addColorStop(.85,'#efe7cf');g.addColorStop(1,'#d9cfb0')}
     cx.fillStyle=g;rr(x,y+(on?2:0),w,h-3-(on?2:0),7);cx.fill();
     if(!on&&inScale(k.m)){const sg=cx.createLinearGradient(0,y,0,y+h);sg.addColorStop(0,'rgba(70,150,255,.68)');sg.addColorStop(1,'rgba(70,150,255,.42)');cx.fillStyle=sg;rr(x,y,w,h-3,7);cx.fill()}
-    if(hi){const p=.4+.3*Math.sin(t/160);cx.fillStyle=`rgba(110,255,170,${p})`;rr(x,y,w,h-3,7);cx.fill();lane(k,`rgba(110,255,170,${p*.35})`)}
+    if(hi){const p=.4+.3*Math.sin(t/160);cx.fillStyle=`rgba(110,255,170,${p})`;rr(x,y,w,h-3,7);cx.fill();}
     if(wr){cx.fillStyle='rgba(255,111,145,.45)';rr(x,y,w,h-3,7);cx.fill()}
-    if(on)lane(k,'rgba(255,215,120,.22)');
+    
     const lbl=nameOf(k.m),rt=isRoot(k.m);
     if(lbl&&(names||rt)){cx.font=`${Math.max(11,G.ww*.36)}px "Do Hyeon",sans-serif`;cx.textAlign='center';cx.textBaseline='alphabetic';
       cx.fillStyle=rt?'#a86f00':'#2f3f86';cx.fillText(lbl,k.cx,y+h-12)}
@@ -1061,13 +1059,12 @@ function blackKey(k,on0,hi,t,wr){
     cx.fillStyle=g;rr(k.x0,y,G.bw,G.bh,5);cx.fill();
     cx.fillStyle='rgba(255,255,255,.12)';cx.fillRect(k.x0+G.bw*.18,y+2,G.bw*.64,G.bh*.55);
     if(!on&&inScale(k.m)){cx.fillStyle='rgba(80,160,255,.55)';rr(k.x0,y,G.bw,G.bh,5);cx.fill()}
-    if(hi){const p=.45+.3*Math.sin(t/160);cx.fillStyle=`rgba(110,255,170,${p})`;rr(k.x0,y,G.bw,G.bh,5);cx.fill();lane(k,`rgba(110,255,170,${p*.35})`)}
+    if(hi){const p=.45+.3*Math.sin(t/160);cx.fillStyle=`rgba(110,255,170,${p})`;rr(k.x0,y,G.bw,G.bh,5);cx.fill();}
     if(wr){cx.fillStyle='rgba(255,111,145,.55)';rr(k.x0,y,G.bw,G.bh,5);cx.fill()}
-    if(on)lane(k,'rgba(160,140,255,.25)');
+    
     const bl=nameOf(k.m),brt=isRoot(k.m);
     if(bl&&(names||brt)){cx.font=`${Math.max(9,G.bw*.36)}px "Do Hyeon",sans-serif`;cx.textAlign='center';cx.fillStyle=brt?'#ffd36b':'#eef3ff';cx.fillText(bl,k.cx,y+G.bh-8)}
 }
-function lane(k,c){cx.save();cx.beginPath();cx.rect(0,0,W,G.hitY);cx.clip();cx.fillStyle=c;quad(k.vx0,k.vx1,1,sOf(.55));cx.fill();cx.restore()}
 /* ---------------- 위쪽 악보 (2026-12-23 수호: 「윗부분에 악보가 가로로 지나가게, 빨간줄 커서」) ----------------
    악보는 조각 그림(타일)으로 한 번만 그려 두고 옆으로 밀기만 해요 (느린 태블릿 기준). 빨간 줄 = 지금 박자.
    기호 모양: Bravura (Steinberg, SIL Open Font License 1.1) 의 윤곽선. 한 칸 = 100. */
