@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>/* 휴대폰 브라우저(삼성 인터넷 등)가 어두운 모드로 색을 바꾸지 않게: 이 페이지가 스스로 색을 정한다고 알림 */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style></head><body>
-<title>별빛 피아노 v2026-12-26 21:27</title>
+<title>별빛 피아노 v2026-12-26 21:32</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
 <script>window.JAEY_FREE = true;   /* 별빛 피아노는 시간 제한 없음 */</script>
@@ -50,7 +50,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .keys button small{display:block;font-family:var(--body);font-size:12px;opacity:.75;margin-top:2px}
 .keys button.on{background:linear-gradient(180deg,#fffdf4,var(--ivory2));color:#1a1d3a;box-shadow:inset 0 -5px 0 rgba(0,0,0,.12),0 0 18px rgba(255,207,92,.35)}
 .keys button:active{transform:translateY(2px)}
-input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=range]{width:100%;min-width:0;accent-color:var(--gold)}
+.dlevel{display:flex;gap:10px;align-items:center;color:var(--dim);font:16px var(--display);white-space:nowrap}
+.dlevel output{color:var(--gold);min-width:3em;text-align:right;font:600 14px var(--body);font-variant-numeric:tabular-nums}
+.dlevel input{height:26px;margin:0;cursor:pointer;touch-action:pan-y}
+#pause .dlevel{width:min(345px,100%)}
+#hud .dlevel{display:grid;grid-template-columns:1fr auto;gap:0 8px;width:128px;font-size:14px}
+#hud .dlevel input{grid-column:1/-1}
+@media(max-width:960px){#hud .dlevel{display:none}}
 
 .songs{display:flex;flex-direction:column;gap:8px;min-height:0}
 .shead{display:flex;align-items:center;gap:10px}
@@ -165,13 +172,14 @@ input[type=range]{width:100%;accent-color:var(--gold)}
         <div class="grp"><span class="lab">계이름</span>
           <div class="keys" id="kNames"><button data-v="1" class="on">보기</button><button data-v="0">숨기기</button></div></div>
       </div>
+      <label class="dlevel">드럼 음량<input id="drumVol" type="range" min="0" max="100" value="90" aria-label="드럼 음량"><output for="drumVol">90%</output></label>
       <div class="row2">
         <div class="grp"><span class="lab">처음에 한 번 들려주기</span>
           <div class="keys" id="kPreview"><button data-v="1" class="on">들려줘요</button><button data-v="0">바로 시작</button></div></div>
         <div class="grp"><span class="lab">안내 멜로디 (연습)</span>
           <div class="keys" id="kGuide"><button data-v="1" class="on">들려줘요</button><button data-v="0">끄기</button></div></div>
       </div>
-      <div class="grp inl"><label for="vol">소리 크기</label><input type="range" id="vol" min="0" max="100" value="40"></div>
+      <div class="grp inl"><label for="vol">피아노 음량</label><input type="range" id="vol" min="0" max="100" value="40"></div>
     </div>
     <section class="songs">
       <div class="shead"><h2>곡 고르기</h2><span class="sp"></span><button id="bSolfa" class="ghost">✎ 계이름으로 넣기</button><button id="bMidi" class="ghost">♪ 미디 파일 불러오기</button>
@@ -189,11 +197,12 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 <div id="hud" hidden>
   <div class="hl"><button id="bPause" aria-label="잠깐 멈춤">❚❚</button><button id="bHudMenu" class="hfs" aria-label="메뉴로 가기">☰ 메뉴</button><button class="fsbtn hfs" aria-label="전체화면">⛶ 전체화면</button>
     <div class="ht"><b id="hTitle"></b><small id="hSub"></small><div class="prog"><i id="hProg"></i></div></div></div>
-  <div class="hr"><div id="hScoreBox"><small id="hScoreLab">점수</small><b id="hScore">0</b></div><div class="cb" id="hComboBox"><small>콤보</small><b id="hCombo">0</b></div></div>
+  <div class="hr"><label class="dlevel">드럼 음량<input id="drumHud" type="range" min="0" max="100" value="90" aria-label="드럼 음량"><output for="drumHud">90%</output></label><div id="hScoreBox"><small id="hScoreLab">점수</small><b id="hScore">0</b></div><div class="cb" id="hComboBox"><small>콤보</small><b id="hCombo">0</b></div></div>
 </div>
 
 <div id="pause" class="sky" hidden>
   <div class="dlg panel"><h2>잠깐 멈춤</h2><p id="pInfo"></p>
+    <label class="dlevel">드럼 음량<input id="drumPause" type="range" min="0" max="100" value="90" aria-label="드럼 음량"><output for="drumPause">90%</output></label>
     <div class="btns"><button class="go" id="bResume">계속하기</button><button class="plain" id="bRestart">처음부터</button><button class="plain" id="bToMenu">곡 고르기</button><button class="plain fsbtn">⛶ 전체화면</button><button class="plain" id="bHomeP" hidden>집으로</button></div></div>
 </div>
 
@@ -351,10 +360,22 @@ function ensureAudio(){
   loadKit();loadPiano();
   return ac;
 }
-// 드럼 크기: 소리 막대를 따라가되, 피아노와 합쳐도 깨지지 않는 데까지만
-const drumVol=()=>Math.min(.98,+$("#vol").value/100*1.5);
+// 피아노와 독립된 드럼 출력. 이전 기본 게인 0.60의 1.5배로 시작한다.
+const drumVol=()=>+$('#drumVol').value/100;
 const volume=()=>Math.pow(+$('#vol').value/100,1.6)*.9;
-$('#vol').addEventListener('input',()=>{if(master){master.gain.value=volume();dOut.gain.value=drumVol()}save()});
+$('#vol').addEventListener('input',()=>{if(master)master.gain.value=volume();save()});
+const drumBars=$$('.dlevel input');
+function setDrumLevel(value){
+  for(const bar of drumBars){
+    bar.value=value;
+    bar.nextElementSibling.value=bar.value+'%';
+  }
+  if(dOut)dOut.gain.setTargetAtTime(drumVol(),ac.currentTime,.012);
+}
+for(const bar of drumBars){
+  bar.addEventListener('input',()=>{setDrumLevel(bar.value);save()});
+  bar.addEventListener('pointerup',()=>bar.blur());
+}
 /* 음마다 소리를 한 번만 만들어 두고 다시 틀어요 (칠 때마다 만들면 느린 태블릿이 버벅여요). 준비 전에는 바로 만들어 소리 내요. */
 const PBUF={};let pbBusy=false;
 async function loadPiano(){if(pbBusy)return;pbBusy=true;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return;
@@ -659,10 +680,11 @@ BUILTIN.forEach(songKey);
 /* 저장 (이 기기에만) */
 const LS='starpiano-v1';let store={mine:[],best:{},opt:{}};
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&s.best)store=Object.assign(store,s)}catch(e){}
-function save(){store.opt={dv:2,mode,speed,drum,names,guide,preview,cat:catSel,vol:+$('#vol').value,sel:selId};try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
+function save(){store.opt={dv:2,mode,speed,drum,names,guide,preview,cat:catSel,vol:+$('#vol').value,drumLevel:+$('#drumVol').value,sel:selId};try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
 
 /* ---------------- 상태 ---------------- */
 let mode='practice',speed=.8,drum='few',names=true,guide=true,preview=true,catSel='전체',selId='twinkle',phase='play';
+setDrumLevel(store.opt.drumLevel??90);
 if(store.opt.mode){mode=store.opt.mode;speed=store.opt.speed||.8;drum=store.opt.drum||'few';if(drum==='drum'&&!store.opt.dv)drum='few';names=store.opt.names!==false;guide=store.opt.guide!==false;preview=store.opt.preview!==false;catSel=store.opt.cat||'전체';selId=store.opt.sel||'twinkle';if(store.opt.vol!=null)$('#vol').value=store.opt.vol}
 let song=null,notes=[],lastBeat=0,screen='menu';
 let running=false,blocked=false,paused=false,finished=false,anchorBeat=0,anchorTime=0,pausedBeat=0,lag=0,hold=-1e9,blockBeat=0;
@@ -928,6 +950,7 @@ function frame(t){KC=curKey();
   // 반짝이는 별
   for(const s of twk){const a=.25+.75*Math.abs(Math.sin(t/1000*s.v+s.p));cx.globalAlpha=a;dotAt(s.x,s.y,s.s*.6)}
   cx.globalAlpha=1;
+  flashSpace();
   drawGrid(V,t,dt);
   drawNotes(V,t);
   drawHitLine(t);
@@ -972,6 +995,36 @@ function gridBase(){
   const og=cx.createLinearGradient(0,G.vpY,0,G.hitY);og.addColorStop(0,'rgba(255,140,40,0)');og.addColorStop(.4,'rgba(255,140,40,.1)');og.addColorStop(1,'rgba(255,140,40,.3)');
   for(const k of WHITES.concat(BLACKS))if(isRoot(k.m)){cx.fillStyle=og;quad(k.vx0+1,k.vx1-1,1,sF);cx.fill()}
   for(const k of WHITES.concat(BLACKS))if(isRoot(k.m)){cx.strokeStyle='rgba(255,180,80,.45)';cx.lineWidth=1.4;for(const x of [k.vx0,k.vx1]){cx.beginPath();cx.moveTo(px(x,sF),py(sF));cx.lineTo(x,G.hitY);cx.stroke()}}
+  cx.restore();
+}
+// 드럼을 꺼도 같은 오디오 시계로 박을 표시한다. 건반 길 바깥의 삼각형만 밝힌다.
+function flashSpace(){
+  if(!running||!song||screen!=='#hud'||finished)return;
+  const rate=bps(), beat=masterNow()-lag-heardLate()*rate;
+  if(beat < -song.bpb || beat >= Math.ceil(lastBeat/song.bpb)*song.bpb)return;
+  const n=Math.floor(beat),first=n%song.bpb===0;
+  const age=(beat-n)/Math.min(.82,.30*rate);
+  if(age>=1)return;
+  const h=G.hitY-G.vpY;
+  if(h<=0)return;
+  cx.save();
+  cx.translate(first?0:W,G.vpY);
+  cx.scale(first?1:-1,1);
+  cx.beginPath();cx.moveTo(0,0);cx.lineTo(W/2,0);cx.lineTo(0,h);cx.closePath();cx.clip();
+  cx.globalAlpha=(1-age)**2;
+  cx.globalCompositeOperation='lighter';
+  const glow=cx.createRadialGradient(.07*W,.29*h,0,.07*W,.29*h,.38*W);
+  glow.addColorStop(0,first?'rgba(255,196,95,.65)':'rgba(99,207,255,.56)');
+  glow.addColorStop(.52,first?'rgba(255,118,90,.26)':'rgba(92,104,255,.25)');
+  glow.addColorStop(1,'rgba(0,0,0,0)');
+  cx.fillStyle=glow;cx.fillRect(0,0,W/2,h);
+  for(const star of twk){
+    const x=first?star.x:W-star.x,y=star.y-G.vpY;
+    if(y<0||x>W*.5*(1-y/h))continue;
+    const r=star.s*1.45;
+    dotAt(x,y,r);
+    if(r>2){cx.fillStyle='rgba(255,255,255,.75)';cx.fillRect(x-r*2,y-.5,r*4,1);cx.fillRect(x-.5,y-r*2,1,r*4)}
+  }
   cx.restore();
 }
 function drawGrid(V,t,dt){
