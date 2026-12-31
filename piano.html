@@ -9,13 +9,13 @@
 @media(max-width:760px){#menu .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content}.songs{height:78dvh}}
 #pvBanner.readPreview{top:auto;bottom:8px;padding:0;box-shadow:none;background:transparent;border:0}#pvBanner.readPreview b,#pvBanner.readPreview small{display:none}#pvBanner.readPreview button{background:#162449;color:white}
 #onlyStaff{align-self:flex-start;flex:none;font-size:15px;padding:7px 14px}#onlyStaff[aria-pressed=true]{color:#092733;background:#82efdc}#onlyStaff[aria-pressed=true]::before{content:'✓ '}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style></head><body>
-<title>별빛 피아노 v2026-12-31.7</title>
+<title>별빛 피아노 v2026-12-31.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
 <script>window.JAEY_FREE = true;   /* 별빛 피아노는 시간 제한 없음 */</script>
 <script src="jaey-time.js?v=7"></script>
 <style>
-/* 레이아웃: 화면 전체가 우주(캔버스). 위쪽 한 점에서 원근 격자가 퍼져 내려와 맨 아래 실제 피아노 건반(솔3~도6)에 닿는다.
+/* 레이아웃: 화면 전체가 우주(캔버스). 거의 수직인 격자가 내려와 맨 아래 실제 피아노 건반(솔3~도6)에 닿는다.
    메뉴와 HUD는 건반 위 하늘에 떠 있고, 건반은 언제나 보이고 칠 수 있다. 선택된 버튼은 흰 건반, 나머지는 검은 건반 모양. */
 :root{
   --void:#060918; --deep:#0f1438; --nebula:#2c2470;
@@ -317,6 +317,7 @@ function layout(){
     const room=Math.max(64,G.hitY-hudB),sp=Math.min(34.5,W/16.667,room/8.4,room/(song.lesson?8.4:12.6),W/(16.667+Math.abs(FIFTHS[songKey(song).d])));
     G.st={y:hudB,h:room,sp,base:room*.5+2*sp};G.vpY=G.hitY;
   }
+  G.taper=Math.min(.08,2*Math.max(0,G.hitY-G.vpY)*Math.tan(5*Math.PI/180)/W);
   const low=song?.bottom??LOW,high=song?.top??HIGH;
   let whiteCount=0;for(let m=low;m<=high;m++)if(!isBlack(m))whiteCount++;
   G.ww=W/whiteCount;G.bw=G.ww*.58;G.bh=kh*.63;
@@ -340,10 +341,10 @@ function keyAt(x,y){
 }
 
 /* ---------------- 원근 투영 ----------------
-   u = 건반에 닿기까지 남은 시간 ÷ VIEW초.  u=0 이면 건반 위 판정선, u가 커질수록 위쪽 한 점(소실점)으로 모여요. */
-const VIEW=2.4,K=2.3;
-const sOf=u=>1/(1+K*Math.max(u,-.2));
-const px=(x,s)=>G.vpX+(x-G.vpX)*s, py=s=>G.vpY+(G.hitY-G.vpY)*s;
+   u = 건반에 닿기까지 남은 시간 ÷ VIEW초.  u=0 이면 건반 위 판정선, u=1 이면 오선지 아래 출발선. */
+const VIEW=2.4;
+const sOf=u=>1-u;
+const px=(x,s)=>x+(G.vpX-x)*G.taper*(1-s), py=s=>G.vpY+(G.hitY-G.vpY)*s;
 
 /* ---------------- 우주 배경 ---------------- */
 const bg=document.createElement('canvas');let twk=[];
@@ -1190,8 +1191,8 @@ const dotAt=(x,y,r)=>cx.drawImage(dot,x-r,y-r,r*2,r*2);
 function label(txt,black){const k=txt+(black?1:0);let s=labS[k];if(!s){const px=Math.ceil(Math.min(G.ww*.5,G.bw)*.62*DPR)+2;s=document.createElement('canvas');const c=s.getContext('2d'),F=px+'px "Do Hyeon",sans-serif';c.font=F;
     s.width=Math.ceil(c.measureText(txt).width)+4;s.height=Math.ceil(px*1.25);c.font=F;c.textAlign='center';c.textBaseline='bottom';c.fillStyle=black?'#efeaff':'#1d2150';c.fillText(txt,s.width/2,s.height);s.fs=px;labS[k]=s}return s}
 function gridBase(){
-  const sF=.015;
-  cx.save();cx.beginPath();cx.rect(0,0,W,G.hitY+1);cx.clip();
+  const sF=0;
+  cx.save();cx.beginPath();cx.rect(0,G.vpY,W,G.hitY-G.vpY+1);cx.clip();
   // 건반 줄: 흰 건반 줄은 상아색으로 밝게, 검은 건반 줄은 진하게 — 건반이 하늘로 이어진 것처럼 보여요
   const wg=cx.createLinearGradient(0,G.vpY,0,G.hitY);wg.addColorStop(0,'rgba(247,241,220,0)');wg.addColorStop(.35,'rgba(247,241,220,.07)');wg.addColorStop(1,'rgba(247,241,220,.26)');
   cx.fillStyle=wg;for(const k of WHITES){quad(k.vx0+1,k.vx1-1,1,sF);cx.fill()}
@@ -1246,16 +1247,16 @@ function flashSpace(){
   cx.restore();
 }
 function drawGrid(V,t,dt){
-  cx.save();cx.beginPath();cx.rect(0,0,W,G.hitY+1);cx.clip();
+  cx.save();cx.beginPath();cx.rect(0,G.vpY,W,G.hitY-G.vpY+1);cx.clip();
   // 가로줄 = 박자 · 마디
   const b0=Math.ceil(V.beat-.001);
-  for(let b=b0;;b++){const u=(b-V.beat)*V.spb/VIEW;if(u>3.2)break;const s=sOf(u),y=py(s);
+  for(let b=b0;;b++){const u=(b-V.beat)*V.spb/VIEW;if(u>1)break;const s=sOf(u),y=py(s);
     const bar=(((b-(song&&song.brEnd&&b>=66?2:0))%V.bpb)+V.bpb)%V.bpb===0,a=Math.min(1,s*1.8)*(bar?1:.32);
     cx.strokeStyle=bar?`rgba(215,235,255,${a})`:`rgba(143,211,255,${a})`;cx.lineWidth=bar?Math.max(2.2,5*s):1;   // 마디선은 굵게
     cx.beginPath();cx.moveTo(px(0,s),y);cx.lineTo(px(W,s),y);cx.stroke()}
   // 날아오는 별가루
   const moving=!song||running||screen==='#menu',spd=moving?dt*(song&&screen!=='#menu'?1:.45)/VIEW:0;
-  if(!lightFx||!running)for(const d of dust){d.u-=spd*d.z;if(d.u<0){d.u=1.6;d.x=Math.random()*W}const s=sOf(d.u);cx.globalAlpha=Math.min(.7,s*1.2);cx.fillStyle='#dfe8ff';dotAt(px(d.x,s),py(s),1.6*s+.3)}
+  if(!lightFx||!running)for(const d of dust){d.u-=spd*d.z;if(d.u<0){d.u=1.6;d.x=Math.random()*W}const s=sOf(d.u);cx.globalAlpha=Math.max(0,Math.min(.7,s*1.2));cx.fillStyle='#dfe8ff';dotAt(px(d.x,s),py(s),1.6*s+.3)}
   cx.globalAlpha=1;cx.restore();
 }
 function curKey(){if(song)return songKey(song);const s=allSongs().find(x=>x.id===selId);return songKey(s)}
@@ -1263,17 +1264,17 @@ function firstVis(b){let a=0,z=notes.length;while(a<z){const m=(a+z)>>1;if(notes
 function drawNotes(V,t){
   if(!song||screen==='#menu'||phase==='preview')return;
   const now=performance.now(),i0=firstVis(V.beat);
-  cx.save();cx.beginPath();cx.rect(0,0,W,G.hitY);cx.clip();
+  cx.save();cx.beginPath();cx.rect(0,G.vpY,W,G.hitY-G.vpY);cx.clip();
   for(const black of [false,true]){
     for(let i=i0;i<notes.length;i++){const n=notes[i];
-      const u0=(n.b-V.beat)*V.spb/VIEW;if(u0>2.6)break;
+      const u0=(n.b-V.beat)*V.spb/VIEW;if(u0>1)break;
       if(isBlack(n.m)!==black)continue;
       const u1=(n.b+Math.max(.25,n.d*.92)-V.beat)*V.spb/VIEW;
       if(n.hit&&now-n.ht>260)continue;
       if(u1<-.02&&!n.hit)continue;
       const k=KEYS[n.m];if(!k)continue;
       const lw=k.vx1-k.vx0,hw=lw*(black?.44:.42),cxk=k.vc,s0=sOf(Math.max(u0,0)),s1=sOf(Math.max(u1,0));
-      const far=Math.max(0,Math.min(1,(2.6-u0)/.8));
+      const far=Math.max(0,Math.min(1,(1-u0)/.055));
       let a=far*(n.miss?.3:1);
       if(n.hit){const p=(now-n.ht)/260;a=1-p}
       cx.globalAlpha=a;
@@ -1285,7 +1286,7 @@ function drawNotes(V,t){
         for(let j=0;j<=4;j++){const u=ua+(ub-ua)*j/4,q=Math.min(1,Math.max(0,(u-u0)/(u1-u0)-.12)/.88),f=(1-q)*(1-q),o=y0-y1>.5?Math.min(1,Math.max(0,(y0-py(sOf(u)))/(y0-y1))):j/4;
           g.addColorStop(o,fc+(.07+.93*f).toFixed(3)+')');e.addColorStop(o,ec+(.22+.76*f).toFixed(3)+')')}
         cx.fillStyle=g;cx.fill();cx.strokeStyle=e;cx.stroke()}
-      if(names&&!n.hit&&nameOf(n.m)){const fs=Math.max(8,Math.min(G.ww*.5,G.bw)*s0*.62);if(y0-y1>fs*1.05){const L=label(nameOf(n.m),black),z=fs/L.fs;cx.drawImage(L,px(cxk,s0)-L.width*z/2,y0-fs*.18-L.height*z,L.width*z,L.height*z)}}
+      if(names&&!n.hit&&nameOf(n.m)){const fs=Math.max(8,Math.min(G.ww*.5,G.bw)*(1-G.taper*(1-s0))*.62);if(y0-y1>fs*1.05){const L=label(nameOf(n.m),black),z=fs/L.fs;cx.drawImage(L,px(cxk,s0)-L.width*z/2,y0-fs*.18-L.height*z,L.width*z,L.height*z)}}
     }
   }
   cx.globalAlpha=1;cx.restore();
