@@ -296,15 +296,17 @@ function layout(){
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);
   const kh=Math.max(90,Math.min(H*.26,W*.17));
   G.kh=kh;G.hitY=H-kh;G.vpX=W/2;{const sp=Math.max(6,Math.min(11,(G.hitY-hudB)*.021)),h=Math.round(sp*12.6);G.st={y:hudB,h,sp,base:sp*8.1};G.vpY=hudB+h}   // 음표는 악보 바로 아래에서 나와요
-  G.ww=W/18;G.bw=G.ww*.58;G.bh=kh*.63;
+  const low=song?.bottom??LOW,high=song?.top??HIGH;
+  let whiteCount=0;for(let m=low;m<=high;m++)if(!isBlack(m))whiteCount++;
+  G.ww=W/whiteCount;G.bw=G.ww*.58;G.bh=kh*.63;
   document.documentElement.style.setProperty('--kbh',(kh+6)+'px');document.documentElement.style.setProperty('--stb',G.vpY+'px');
   WHITES=[];BLACKS=[];KEYS={};let i=0;
-  for(let m=LOW;m<=HIGH;m++)if(!isBlack(m)){const k={m,black:false,x0:i*G.ww,x1:(i+1)*G.ww,cx:(i+.5)*G.ww};WHITES.push(k);KEYS[m]=k;i++}
+  for(let m=low;m<=high;m++)if(!isBlack(m)){const k={m,black:false,x0:i*G.ww,x1:(i+1)*G.ww,cx:(i+.5)*G.ww};WHITES.push(k);KEYS[m]=k;i++}
   // 실제 피아노처럼 검은 건반은 흰 건반 경계 한가운데가 아니에요.
   // 건반 안쪽에서 보면 도~미 5칸, 파~시 7칸이 같은 너비로 나뉘어서
   // 도#은 왼쪽, 레#은 오른쪽, 파#은 더 왼쪽, 솔#은 가운데, 라#은 더 오른쪽으로 치우쳐 있어요.
   const OFF={1:-.1,3:.1,6:-1/7,8:0,10:1/7};
-  for(let m=LOW;m<=HIGH;m++)if(isBlack(m)){const c=KEYS[m-1].x1+OFF[m%12]*G.ww,k={m,black:true,x0:c-G.bw/2,x1:c+G.bw/2,cx:c,vx0:c-G.bw/2,vx1:c+G.bw/2};BLACKS.push(k);KEYS[m]=k}
+  for(let m=low;m<=high;m++)if(isBlack(m)){const c=KEYS[m-1].x1+OFF[m%12]*G.ww,k={m,black:true,x0:c-G.bw/2,x1:c+G.bw/2,cx:c,vx0:c-G.bw/2,vx1:c+G.bw/2};BLACKS.push(k);KEYS[m]=k}
   // 흰 건반 줄은 양옆 검은 건반 줄을 침범하지 않아요
   for(const k of WHITES){const L=KEYS[k.m-1],R=KEYS[k.m+1];k.vx0=L&&L.black?L.x1:k.x0;k.vx1=R&&R.black?R.x0:k.x1;k.vc=(k.vx0+k.vx1)/2}
   for(const k of BLACKS)k.vc=k.cx;
@@ -313,7 +315,7 @@ function layout(){
 function keyAt(x,y){
   if(y<G.hitY||y>H)return null;
   if(y<G.hitY+G.bh)for(const k of BLACKS)if(x>=k.x0&&x<=k.x1)return k;
-  return WHITES[Math.max(0,Math.min(17,Math.floor(x/G.ww)))];
+  return WHITES[Math.max(0,Math.min(WHITES.length-1,Math.floor(x/G.ww)))];
 }
 
 /* ---------------- 원근 투영 ----------------
@@ -701,6 +703,8 @@ let brIndex=0;
  bar(A,bass);bar(A,bass);
  bar([[58,62,65],[58,62,65],[58,62,65],[58,62,67],[58,62,67],[58,62,68],[58,62,68]],pulse,[.75,.25,.75,.25,.75,.25,1]);
  bar([[58,63,67],67,65,63,[62,70],[62,65,68],67],[[2,[39,51]],[2,[38,50]]],[1,.75,.125,.125,1,.5,.5]);
+ for(const wide of [false,true]){
+ const lo=wide?50:55,hi=wide?88:84;
  const full=[];let pos=0;
  for(const j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,3,8,5,6,7,8,9,10,11,12,13,21,22]){
  const [r,l]=bars[j],end=pos+(j===17?2:4);
@@ -709,14 +713,15 @@ let brIndex=0;
  for(const [d,ch] of hand){
  const pitches=[ch].flat().reverse();
  pitches.forEach((p,i)=>{
- let m=p+2;while(m<55)m+=12;while(m>84)m-=12;
+ let m=p+2;while(m<lo)m+=12;while(m>hi)m-=12;
  const b=pos+t;
  const used=x=>full.some(n=>n.m===x&&n.b<b+d&&n.b+n.d>b);
- const free=[m,m-12,m+12,m-24,m+24].find(x=>x>=55&&x<=84&&!used(x));
+ const free=[m,m-12,m+12,m-24,m+24,m-36,m+36].find(x=>x>=lo&&x<=hi&&!used(x));
  if(free===undefined){const same=full.find(n=>n.m===m&&n.b===b);if(same){same.d=Math.max(same.d,d);return}}
  m=free??m;
  let step=hand===r?(i?9:t===0?1:t===2?2:t%1===0?3:t%2===.5?5:7)
  :t%1?10:i?9:t===0?4:t===2?6:8;
+ if(wide&&step===4&&m<55)step=1;
  full.push({b,m,d,step});
  });t+=d;
  }}
@@ -726,10 +731,15 @@ let brIndex=0;
  const last={};for(const n of full){const p=last[n.m];if(p&&p.b+p.d>n.b)p.d=n.b-p.b;last[n.m]=n}
  const labels=['첫 박','첫 박과 셋째 박','한 박씩','왼손 시작','오른손 분산화음','왼손 이동','짧은 음 연결','양손 박자','화음 더하기','악보 리듬과 화음'];
  labels.forEach((label,i)=>{
- const level=i+1;
- BUILTIN.push({id:'brC'+level,title:brName+' · '+level+'단계',cat:brName,k:'C',lv:Math.ceil(level*3/10),bpb:4,bpm:72,
- note:label+' · 3쪽 수록분 · '+(level<10?'자동 반주':'건반 맞춤'),notes:full.filter(n=>n.step<=level),backing:full.filter(n=>n.step>level),brEnd:pos});
+ const level=i+1,num=level+(wide?10:0);
+ const notes=full.filter(n=>n.step<=level);
+ let bottom=Math.min(55,...notes.map(n=>n.m)),top=Math.max(84,...notes.map(n=>n.m));
+ if(isBlack(bottom))bottom--;if(isBlack(top))top++;
+ const extra=top-bottom-29;
+ BUILTIN.push({id:'brC'+num,title:brName+' · '+num+'단계',cat:brName,k:'C',lv:Math.ceil(level*3/10),bpb:4,bpm:72,
+ bottom,top,note:(wide&&level===1?'첫 박 양손 · ':'')+(wide?(extra?("확장 +"+extra):"확장 연습")+" · ":"")+label+' · 3쪽 수록분 · '+(level<10?'자동 반주':'건반 맞춤'),notes,backing:full.filter(n=>n.step>level),brEnd:pos});
  });
+ }
 })();
 
 BUILTIN.forEach(songKey);
@@ -842,7 +852,7 @@ function show(id){['#menu','#pause','#result','#midiDlg','#solfaDlg'].forEach(s=
 function startSong(s,opt){
   if(!s)return;
   if(window.JaeyTime&&JaeyTime.stageEnd())return;      // 오늘 게임 시간이 끝났으면 새로 시작하지 않아요
-  ensureAudio();song=s;
+  ensureAudio();song=s;layout();
   notes=s.notes.map(n=>({m:n.m,b:n.b,d:n.d,hit:false,miss:false,ht:0})).sort((a,b)=>a.b-b.b||a.m-b.m);
   lastBeat=s.brEnd||notes.reduce((a,n)=>Math.max(a,n.b+n.d),0);
   score=0;combo=0;maxCombo=0;cnt={p:0,g:0,o:0,m:0};wrong=0;fx=[];texts=[];
@@ -967,7 +977,7 @@ function finish(){
 function pauseGame(){if(screen!=='#hud'||finished)return;const sb=beatNow();if(running){pausedBeat=masterNow();running=false}paused=true;
   $('#pInfo').textContent=song.title+(phase==='preview'?' · 먼저 듣는 중이에요':' · '+Math.round(Math.max(0,Math.min(1,sb/lastBeat))*100)+'% 쳤어요');show('#pause')}
 function resumeGame(){paused=false;show('#hud');anchorBeat=pausedBeat;anchorTime=ac.currentTime+.2;running=true}
-function toMenu(){running=false;song=null;finished=false;show('#menu');renderSongs()}
+function toMenu(){running=false;song=null;layout();finished=false;show('#menu');renderSongs()}
 $('#bPause').addEventListener('click',pauseGame);
 $('#bResume').addEventListener('click',resumeGame);
 $('#bRestart').addEventListener('click',()=>startSong(song,{noPreview:phase==='play'}));
@@ -1046,7 +1056,7 @@ function gridBase(){
   cx.strokeStyle=wl;cx.lineWidth=1.2;
   // 흰 건반끼리 바로 붙은 곳(미-파, 시-도)과 양 끝에만 흰 경계선을 그어요
   const efX=WHITES.filter(k=>pcOf(k.m)===4).map(k=>k.x1);   // 미(E)와 파(F) 사이
-  for(let i=0;i<=18;i++){const x=i*G.ww;if(BLACKS.some(b=>b.x0<x&&b.x1>x))continue;if(efX.some(e=>Math.abs(e-x)<.5))continue;cx.beginPath();cx.moveTo(px(x,sF),py(sF));cx.lineTo(x,G.hitY);cx.stroke()}
+  for(let i=0;i<=WHITES.length;i++){const x=i*G.ww;if(BLACKS.some(b=>b.x0<x&&b.x1>x))continue;if(efX.some(e=>Math.abs(e-x)<.5))continue;cx.beginPath();cx.moveTo(px(x,sF),py(sF));cx.lineTo(x,G.hitY);cx.stroke()}
   const dl=cx.createLinearGradient(0,G.vpY,0,G.hitY);dl.addColorStop(0,'rgba(0,0,0,0)');dl.addColorStop(.35,'rgba(0,0,0,.6)');dl.addColorStop(1,'rgba(0,0,0,.95)');
   cx.strokeStyle=dl;cx.lineWidth=2;for(const x of efX){cx.beginPath();cx.moveTo(px(x,sF),py(sF));cx.lineTo(x,G.hitY);cx.stroke()}
   // 도(C) 줄은 금빛으로 살짝: 옥타브를 찾기 쉬워요
