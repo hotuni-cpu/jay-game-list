@@ -193,16 +193,16 @@ function render(){
     var a = document.createElement('a');
     a.className = 'game';
     if (g.free) a.setAttribute('data-free', '1');
-    a.href = ON_GITHUB && g.url === 'piano.html' ? 'piano.html?v=667f1ed' : g.url;
-    if (ON_GITHUB && g.url === 'piano.html' && /SoohoEmbedded\//.test(navigator.userAgent)) {
+    a.href = ON_GITHUB && g.url === 'piano.html' ? 'piano.html?v=20261231.9' : g.url;
+    if (ON_GITHUB && g.url === 'piano.html') {
       a.target = '_self';
-      a.addEventListener('click', function(){ a.href='piano.html?v=667f1ed&open='+Date.now(); });
+      a.addEventListener('click', function(){ a.href='piano.html?v=20261231.9&open='+Date.now(); });
     }
     if (/^https?:/.test(g.url)) { a.target = '_blank'; a.rel = 'noopener'; }
     a.innerHTML = '<span class="num">' + no + '</span>' +
                   '<span class="emoji">' + (g.emoji || '🎮') + '</span>' +
                   '<span class="name"></span><span class="go">▶</span>';
-    a.querySelector('.name').textContent = g.name;
+    a.querySelector('.name').textContent = g.name + (ON_GITHUB && g.url === 'piano.html' ? ' · 12.31.9' : '');
     a.addEventListener('click', function(e){
       if (!g.free && JaeyTime.isOver()) { e.preventDefault(); refresh(); }
     });
