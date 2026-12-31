@@ -8,8 +8,8 @@
 @media(max-width:950px){#hud{flex-wrap:wrap;gap:4px}.hl{flex-wrap:wrap;gap:5px}.ht b{font-size:16px;word-break:keep-all}.ht{max-width:100%}}
 @media(max-width:760px){#menu .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content}.songs{height:78dvh}}
 #pvBanner.readPreview{top:auto;bottom:8px;padding:0;box-shadow:none;background:transparent;border:0}#pvBanner.readPreview b,#pvBanner.readPreview small{display:none}#pvBanner.readPreview button{background:#162449;color:white}
-</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style></head><body>
-<title>별빛 피아노 v2026-12-31.3</title>
+#onlyStaff{align-self:flex-start;flex:none;font-size:15px;padding:7px 14px}#onlyStaff[aria-pressed=true]{color:#092733;background:#82efdc}#onlyStaff[aria-pressed=true]::before{content:'✓ '}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style></head><body>
+<title>별빛 피아노 v2026-12-31.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
 <script>window.JAEY_FREE = true;   /* 별빛 피아노는 시간 제한 없음 */</script>
@@ -165,7 +165,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--gold)}
   <div class="wrap panel">
     <div class="left">
       <header class="brand">
-        <h1>별빛 <span>피아노</span></h1><button id="readPick" class="ghost" style="margin:10px 0 2px;background:#194348;color:#b9fff1;border-color:#66d8c7;width:100%;padding:10px">악보 배우기 · 초급 1~30번</button><button class="ghost" id="brPick">보헤미안 랩소디 · 1~20단계 보기</button>
+        <h1>별빛 <span>피아노</span></h1><button id="readPick" class="ghost" style="margin:10px 0 2px;background:#194348;color:#b9fff1;border-color:#66d8c7;width:100%;padding:10px">악보로 배우기 · C키 1~30번</button><button class="ghost" id="brPick">보헤미안 랩소디 · 1~20단계 보기</button>
         <p>별에서 내려오는 음표가 건반에 닿을 때 그 건반을 눌러요. 흰 음표는 흰 건반, 검은 음표는 검은 건반이에요.</p>
       </header>
       <div class="grp"><span class="lab">놀이 방법</span>
@@ -199,7 +199,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--gold)}
     <section class="songs">
       <div class="shead"><h2>곡 고르기</h2><span class="sp"></span><button id="bSolfa" class="ghost">✎ 계이름으로 넣기</button><button id="bMidi" class="ghost">♪ 미디 파일 불러오기</button>
         <input type="file" id="fMidi" accept=".mid,.midi,audio/midi,audio/x-midi" hidden></div>
-      <div id="chosenTitle" aria-live="polite"></div><div class="cats" id="cats"></div>
+      <div id="chosenTitle" aria-live="polite"></div><button class="ghost" id="onlyStaff" aria-pressed="false">악보로만 보기</button><div class="cats" id="cats"></div>
       <div id="songList"></div>
     </section>
     <div class="foot">
@@ -313,8 +313,8 @@ function layout(){
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);
   const kh=Math.max(90,Math.min(H*.26,W*.17));
   G.kh=kh;G.hitY=H-kh;G.vpX=W/2;{const sp=Math.max(6,Math.min(11,(G.hitY-hudB)*.021)),h=Math.round(sp*12.6);G.st={y:hudB,h,sp,base:sp*8.1};G.vpY=hudB+h}   // 음표는 악보 바로 아래에서 나와요
-  if(song?.lesson){
-    const room=Math.max(64,G.hitY-hudB),sp=Math.min(23,W/25,room/12.6);
+  if(song&&staffMode){
+    const room=Math.max(64,G.hitY-hudB),sp=Math.min(34.5,W/16.667,room/8.4,room/(song.lesson?8.4:12.6),W/(16.667+Math.abs(FIFTHS[songKey(song).d])));
     G.st={y:hudB,h:room,sp,base:room*.5+2*sp};G.vpY=G.hitY;
   }
   const low=song?.bottom??LOW,high=song?.top??HIGH;
@@ -806,7 +806,7 @@ let brIndex=0;
 
 
 // Original reading studies. Each pair is a bar's two anchor tones in C.
-const readName='악보 배우기';
+const readName='악보로 배우기 · C키';
 const readingBook=[
 ['두 개의 별','12 11 21 22 12 12 21 11','도와 레'],
 ['세 번째 계단','12 32 13 22 33 21 23 11','도 레 미'],
@@ -864,7 +864,7 @@ readingBook.forEach(([title,line,skill,kids],i)=>{
   else if(n>=8&&(j+n)%3===0){put(y,1);put(walk(y,a[(p+1)%8][0]),1)}
   else put(y,2);
  }
- BUILTIN.push({id:'read'+n,lesson:n,cat:readName,title:n+'번 · '+title,note:(kids?'창작 동요':'연습곡')+' · '+skill+' · 80%에서 2분',lv:1,k:'C',bpb,bpm,notes:ns});
+ BUILTIN.push({id:'read'+n,lesson:n,cat:readName,title:n+'번 '+(kids?'동요':'기초')+' · '+title,note:(kids?'창작 동요':'연습곡')+' · '+skill+' · 80%에서 2분',lv:1,k:'C',bpb,bpm,notes:ns});
 });
 
 BUILTIN.forEach(songKey);
@@ -960,9 +960,17 @@ function renderSongs(toTop){
   });
   if(toTop)L.scrollTop=0;else L.scrollTop=keep;
 }
+let readOnly=true,regularOnly=false,staffMode=false;
+$('#onlyStaff').onclick=()=>{
+ if(allSongs().find(s=>s.id===selId)?.lesson)readOnly=!readOnly;else regularOnly=!regularOnly;
+ chosenTitle();
+};
 function chosenTitle(){
  const reading=allSongs().some(x=>x.id===selId&&x.lesson);
- $('.brand p').textContent=reading?'악보 배우기 · 음표가 빨간 세로줄에 닿으면 건반을 눌러요.':'별에서 내려오는 음표가 건반에 닿을 때 그 건반을 눌러요.';
+ const only=reading?readOnly:regularOnly;
+ $('#onlyStaff').setAttribute('aria-pressed',String(only));
+ $('#onlyStaff').textContent='악보로만 보기 · '+(only?'켜짐':'꺼짐');
+ $('.brand p').textContent=only?'악보 배우기 · 음표가 빨간 세로줄에 닿으면 건반을 눌러요.':'별에서 내려오는 음표가 건반에 닿을 때 그 건반을 눌러요.';
  $('#bStart').textContent=reading?'악보 연습 시작':'시작하기';
  $('#chosenTitle').textContent='선택한 곡 · '+(allSongs().find(x=>x.id===selId)?.title||'')}
 function markSel(){chosenTitle();$$('#songList .song').forEach(x=>x.classList.toggle('on',x.dataset.id===selId))}
@@ -980,13 +988,13 @@ $('#bStart').addEventListener('click',()=>{ensureAudio();if(window.FS&&FS.enter)
 function show(id){['#menu','#pause','#result','#midiDlg','#solfaDlg'].forEach(s=>$(s).hidden=s!==id);$('#hud').hidden=!(id==='#hud'||id==='#pause');screen=id;
   if(window.JaeyTime){try{JaeyTime.showHome(id==='#menu')}catch(e){}}
   $('#pvBanner').hidden=!(id==='#hud'&&phase==='preview');
-  $('#pvBanner').classList.toggle('readPreview',!!song?.lesson)}
+  $('#pvBanner').classList.toggle('readPreview',!!song&&staffMode)}
 
 /* ---------------- 게임 진행 ---------------- */
 function startSong(s,opt){
   if(!s)return;
   if(window.JaeyTime&&JaeyTime.stageEnd())return;      // 오늘 게임 시간이 끝났으면 새로 시작하지 않아요
-  song=s;ensureAudio();layout();
+  song=s;staffMode=s.lesson?readOnly:regularOnly;ensureAudio();layout();
   notes=s.notes.map(n=>({m:n.m,b:n.b,d:n.d,hit:false,miss:false,ht:0})).sort((a,b)=>a.b-b.b||a.m-b.m);
   lastBeat=s.brEnd||notes.reduce((a,n)=>Math.max(a,n.b+n.d),0);
   score=0;combo=0;maxCombo=0;cnt={p:0,g:0,o:0,m:0};wrong=0;fx=[];texts=[];
@@ -995,8 +1003,8 @@ function startSong(s,opt){
   $('#hTitle').textContent=s.title;
   $('#hSub').textContent={practice:'연습 · 틀려도 노래는 계속 흘러요',rhythm:'리듬 게임',listen:'듣기'}[mode]+' · 빠르기 '+Math.round(speed*100)+'%';
   phase=mode!=='listen'&&preview&&!(opt&&opt.noPreview)?'preview':'play';
-  if(phase==='preview')$('#hSub').textContent=s.lesson?'🎧 먼저 듣기 · 빨간 줄에서 쳐요':'🎧 먼저 들어 봐요 · 다 들으면 음표가 내려와요';
-  $('#pvBanner small').textContent=s.lesson?'음표가 빨간 줄에 닿을 때 쳐요':'다 들으면 음표가 내려와요';
+  if(phase==='preview')$('#hSub').textContent=staffMode?'🎧 먼저 듣기 · 빨간 줄에서 쳐요':'🎧 먼저 들어 봐요 · 다 들으면 음표가 내려와요';
+  $('#pvBanner small').textContent=staffMode?'음표가 빨간 줄에 닿을 때 쳐요':'다 들으면 음표가 내려와요';
   $('#hScoreLab').textContent=mode==='practice'?'맞힌 음':'점수';$('#hComboBox').hidden=mode!=='rhythm';$('#hScoreBox').hidden=mode==='listen';
   show('#hud');wake();updHud();staffPlace();
 }
@@ -1152,7 +1160,7 @@ function frame(t){KC=curKey();
   update();visTick(t);tune(t);statics();
   const V=view();
   cx.drawImage(stC,0,0,W,H);
-  if(!song?.lesson){
+  if(!song||!staffMode){
   // 반짝이는 별
   if(!lightFx||!running)for(const s of twk){const a=.25+.75*Math.abs(Math.sin(t/1000*s.v+s.p));cx.globalAlpha=a;dotAt(s.x,s.y,s.s*.6)}
   cx.globalAlpha=1;
@@ -1163,7 +1171,7 @@ function frame(t){KC=curKey();
   }else{cx.fillStyle="#0c1230";cx.fillRect(0,0,W,G.hitY)}
   drawKeys(V,t);
   drawStaff(V);
-  if(!song?.lesson)drawFx(dt);else{fx.length=0;texts.length=0;}
+  if(!song||!staffMode)drawFx(dt);else{fx.length=0;texts.length=0;}
   if(song&&screen==='#hud'){const w=Math.round(Math.max(0,Math.min(100,V.beat/lastBeat*100))*2)/2;if(w!==pgW){pgW=w;$('#hProg').style.width=w+'%'}}
   requestAnimationFrame(frame);
 }
@@ -1171,7 +1179,7 @@ function frame(t){KC=curKey();
 const stC=document.createElement('canvas');let labS={};
 function statics(){const key=[W,H,DPR,KC.r,KC.d,KC.mi,names].join();if(key===stKey)return;stKey=key;labS={};
   stC.width=cv.width;stC.height=cv.height;const c=stC.getContext('2d',{alpha:false});c.setTransform(DPR,0,0,DPR,0,0);
-  cx=c;try{cx.drawImage(bg,0,0,W,H);if(!song?.lesson)gridBase();cx.fillStyle='#05060f';cx.fillRect(0,G.hitY,W,G.kh);
+  cx=c;try{cx.drawImage(bg,0,0,W,H);if(!song||!staffMode)gridBase();cx.fillStyle='#05060f';cx.fillRect(0,G.hitY,W,G.kh);
     for(const k of WHITES)whiteKey(k,0,0,0,0);for(const k of BLACKS)blackKey(k,0,0,0,0)}finally{cx=mainCx}}
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{stKey=''});
 const dot=document.createElement('canvas');dot.width=dot.height=16;{const c=dot.getContext('2d');c.fillStyle='#fff';c.beginPath();c.arc(8,8,7.5,0,7);c.fill()}
@@ -1289,7 +1297,7 @@ function drawKeys(V,t){
   if(song&&screen!=='#menu'){
     if(mode==='listen'||phase==='preview')for(let i=firstVis(V.beat);i<notes.length;i++){const n=notes[i];if(n.b>V.beat)break;if(V.beat<n.b+n.d*.95)lit[n.m]=1}
   }
-  const hint={};if(song&&!song.lesson&&mode==='practice'&&phase==='play'&&screen==='#hud'&&!finished){const pb=pendingBeat();if(pb!=null&&pb-V.beat<1.2)pendingGroup().forEach(n=>hint[n.m]=1)}
+  const hint={};if(song&&!staffMode&&mode==='practice'&&phase==='play'&&screen==='#hud'&&!finished){const pb=pendingBeat();if(pb!=null&&pb-V.beat<1.2)pendingGroup().forEach(n=>hint[n.m]=1)}
   const redo={};
   for(const k of WHITES){const on=down[k.m]||lit[k.m],wr=wrongFlash[k.m]&&now-wrongFlash[k.m]<300;
     if(!on&&!hint[k.m]&&!wr)continue;
@@ -1373,7 +1381,7 @@ function engrave(s){
   return{it,beams,trip,endB,bpb,key,ks,f:FIFTHS[key.d],minGap:Math.max(.125,minGap)}}
 // 악보 칸의 자리와 크기
 function staffGeo(){const g=G.st,s=stf;g.ppb=g.sp*Math.min(14,Math.max(5.5,2.9/s.minGap));
-  g.fix=g.sp*(4.6+Math.abs(s.f)*1.02+2.6);g.cx=Math.max(g.fix+g.sp*4,W*.24);g.pad=g.sp*3}
+  if(staffMode)g.ppb=Math.min(g.ppb,Math.max(2.5*g.sp,W*.18));g.fix=g.sp*(4.6+Math.abs(s.f)*1.02+2.6);g.cx=Math.max(g.fix+g.sp*4,W*.24);g.pad=g.sp*3}
 const sy=(p,g)=>g.base-p*g.sp/2;
 function staffBase(){const g=G.st,s=stf;stfC.width=Math.ceil(W*DPR);stfC.height=Math.ceil(g.h*DPR);const c=stfC.getContext('2d',{alpha:false});c.setTransform(DPR,0,0,DPR,0,0);
   c.fillStyle='#f7f1dc';c.fillRect(0,0,W,g.h);lines(c,0,W);
@@ -1415,7 +1423,7 @@ function tile(i){let t=tiles.get(i);if(t)return t;const g=G.st,s=stf;
 function drawStaff(V){
   if(!song||(screen!=='#hud'&&screen!=='#pause'))return;const g=G.st;
   if(stfSong!==notes){stfSong=notes;stf=engrave(song);stfKey=''}
-  const key=[W,H,DPR,g.y,g.h].join();if(key!==stfKey){stfKey=key;tiles=new Map();staffGeo();staffBase()}
+  const key=[W,H,DPR,g.y,g.h,g.sp].join();if(key!==stfKey){stfKey=key;tiles=new Map();staffGeo();staffBase()}
   cx.drawImage(stfC,0,g.y,W,g.h);
   const off=V.beat*g.ppb-g.cx,i0=Math.max(-1,Math.floor((off+g.fix-g.sp*3)/TILE)),i1=Math.floor((off+W)/TILE),iz=Math.floor((stf.endB*g.ppb+g.sp*4)/TILE);
   cx.save();cx.beginPath();cx.rect(g.fix,g.y,W-g.fix,g.h);cx.clip();
@@ -1578,7 +1586,7 @@ $('#bMidiAdd').addEventListener('click',()=>{if(!midiCur)return;const bpm=Math.m
 /* ---------------- 시작 ---------------- */
 addEventListener('resize',()=>{layout();initDust();if(song)staffPlace()});
 function openReading(){
- catSel=readName;
+ readOnly=true;catSel=readName;
  if(!/^read\d+$/.test(selId))selId='read1';
  renderSongs(true);showSel();$('#chosenTitle').scrollIntoView({block:'nearest'});
 }
