@@ -1,4 +1,13 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>/* 휴대폰 브라우저(삼성 인터넷 등)가 어두운 모드로 색을 바꾸지 않게: 이 페이지가 스스로 색을 정한다고 알림 */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>/* 휴대폰 브라우저(삼성 인터넷 등)가 어두운 모드로 색을 바꾸지 않게: 이 페이지가 스스로 색을 정한다고 알림 */@media (prefers-color-scheme:dark){:root{color-scheme:only light}}#brPick{display:block;margin:8px auto 0;color:#ffda79;border-color:#ffda79;font-size:16px}
+#chosenTitle{color:var(--gold);font-weight:700;flex:none;overflow-wrap:anywhere}
+.songs,.left,.shead{min-width:0}.shead{flex-wrap:wrap}
+#songList .song{width:100%;box-sizing:border-box}
+#songList .song b{grid-column:1/-1;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+#songList .song .meta.r{grid-row:2;grid-column:1/-1;text-align:left;white-space:normal}
+#songList .song .meta.n,#songList .song .best{grid-row:3}
+@media(max-width:950px){#hud{flex-wrap:wrap;gap:4px}.hl{flex-wrap:wrap;gap:5px}.ht b{font-size:16px;word-break:keep-all}.ht{max-width:100%}}
+@media(max-width:760px){#menu .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content}.songs{height:78dvh}}
+</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style></head><body>
 <title>별빛 피아노 v2026-12-26 21:32</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
@@ -155,7 +164,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--gold)}
   <div class="wrap panel">
     <div class="left">
       <header class="brand">
-        <h1>별빛 <span>피아노</span></h1>
+        <h1>별빛 <span>피아노</span></h1><button class="ghost" id="brPick">보헤미안 랩소디 · 1~20단계 보기</button>
         <p>별에서 내려오는 음표가 건반에 닿을 때 그 건반을 눌러요. 흰 음표는 흰 건반, 검은 음표는 검은 건반이에요.</p>
       </header>
       <div class="grp"><span class="lab">놀이 방법</span>
@@ -184,7 +193,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--gold)}
     <section class="songs">
       <div class="shead"><h2>곡 고르기</h2><span class="sp"></span><button id="bSolfa" class="ghost">✎ 계이름으로 넣기</button><button id="bMidi" class="ghost">♪ 미디 파일 불러오기</button>
         <input type="file" id="fMidi" accept=".mid,.midi,audio/midi,audio/x-midi" hidden></div>
-      <div class="cats" id="cats"></div>
+      <div id="chosenTitle" aria-live="polite"></div><div class="cats" id="cats"></div>
       <div id="songList"></div>
     </section>
     <div class="foot">
@@ -818,7 +827,7 @@ function songItem(s){
 function renderSongs(toTop){
   const L=$('#songList'),keep=L.scrollTop;L.innerHTML='';
   if(!allSongs().some(s=>s.id===selId))selId=BUILTIN[1].id;
-  renderCats();
+  chosenTitle();renderCats();
   const groups=catSel==='전체'?groupList():[catSel];
   groups.forEach(c=>{
     const ours=c==='우리 동요';
@@ -832,7 +841,8 @@ function renderSongs(toTop){
   });
   if(toTop)L.scrollTop=0;else L.scrollTop=keep;
 }
-function markSel(){$$('#songList .song').forEach(x=>x.classList.toggle('on',x.dataset.id===selId))}
+function chosenTitle(){$('#chosenTitle').textContent='선택한 곡 · '+(allSongs().find(x=>x.id===selId)?.title||'')}
+function markSel(){chosenTitle();$$('#songList .song').forEach(x=>x.classList.toggle('on',x.dataset.id===selId))}
 function showSel(){const L=$('#songList'),el=L.querySelector('.song.on');if(!el)return;const a=L.getBoundingClientRect(),r=el.getBoundingClientRect();L.scrollTop+=r.top-a.top-(L.clientHeight-r.height)/2}
 $('#songList').addEventListener('click',e=>{
   const del=e.target.closest('.del'),b=e.target.closest('.song');if(!b)return;
@@ -1431,7 +1441,13 @@ $('#bMidiAdd').addEventListener('click',()=>{if(!midiCur)return;const bpm=Math.m
 
 /* ---------------- 시작 ---------------- */
 addEventListener('resize',()=>{layout();initDust();if(song)staffPlace()});
-layout();initDust();renderSongs();show('#menu');requestAnimationFrame(showSel);
+function openBr(){
+ catSel=brName;if(!/^brC\d+$/.test(selId))selId='brC1';
+ renderSongs(true);showSel();$('#chosenTitle').scrollIntoView({block:'nearest'});
+}
+$('#brPick').addEventListener('click',openBr);
+layout();initDust();renderSongs();show('#menu');
+requestAnimationFrame(location.hash==='#bohemian'?openBr:showSel);
 if(window.JaeyTime){try{JaeyTime.homeButton();JaeyTime.showHome(true)}catch(e){}}
 requestAnimationFrame(frame);
 setInterval(()=>{if(running)schedule()},25);
