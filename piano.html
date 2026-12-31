@@ -8,7 +8,7 @@
 @media(max-width:950px){#hud{flex-wrap:wrap;gap:4px}.hl{flex-wrap:wrap;gap:5px}.ht b{font-size:16px;word-break:keep-all}.ht{max-width:100%}}
 @media(max-width:760px){#menu .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content}.songs{height:78dvh}}
 </style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style></head><body>
-<title>별빛 피아노 v2026-12-26 21:32</title>
+<title>별빛 피아노 v2026-12-31.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
 <script>window.JAEY_FREE = true;   /* 별빛 피아노는 시간 제한 없음 */</script>
@@ -297,7 +297,9 @@ let KC={r:0,mi:false,d:0};                      // 지금 건반에 쓰는 조 (
 const nameOf=m=>DEG[(((m-KC.d)%12)+12)%12]||'';
 const inScale=m=>DEG[(((m-KC.d)%12)+12)%12]!==undefined;
 const isRoot=m=>(((m-KC.r)%12)+12)%12===0;
-let W=0,H=0,DPR=1,maxDpr=1.5,stKey='';const G={};let WHITES=[],BLACKS=[],KEYS={};
+const touchPlay=matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0;
+let lightFx=touchPlay;
+let W=0,H=0,DPR=1,maxDpr=touchPlay?1:1.5,stKey='';const G={};let WHITES=[],BLACKS=[],KEYS={};
 
 let hudB=58;   // 윗줄 단추가 끝나는 높이
 function layout(){
@@ -390,7 +392,9 @@ for(const bar of drumBars){
 /* 음마다 소리를 한 번만 만들어 두고 다시 틀어요 (칠 때마다 만들면 느린 태블릿이 버벅여요). 준비 전에는 바로 만들어 소리 내요. */
 const PBUF={};let pbBusy=false;
 async function loadPiano(){if(pbBusy)return;pbBusy=true;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return;
-  const ms=[];for(let m=LOW;m<=HIGH;m++)ms.push(m);ms.sort((a,b)=>Math.abs(a-67)-Math.abs(b-67));
+  const ms=[];for(let m=50;m<=88;m++)ms.push(m);
+  const priority=new Set(song?[...song.notes,...(song.backing||[])].map(n=>n.m):[]);
+  ms.sort((a,b)=>Number(priority.has(b))-Number(priority.has(a))||Math.abs(a-67)-Math.abs(b-67));
   for(const m of ms){try{const T=noteLen(m)+.1,oc=new OC(1,Math.ceil(T*ac.sampleRate),ac.sampleRate);synthNote(oc,oc.destination,m,0,1);
     const b=await new Promise((ok,no)=>{oc.oncomplete=e=>ok(e.renderedBuffer);const q=oc.startRendering();if(q&&q.catch)q.catch(no)});if(b)PBUF[m]=b}catch(e){return}
     await new Promise(r=>setTimeout(r,15))}}
@@ -862,7 +866,7 @@ function show(id){['#menu','#pause','#result','#midiDlg','#solfaDlg'].forEach(s=
 function startSong(s,opt){
   if(!s)return;
   if(window.JaeyTime&&JaeyTime.stageEnd())return;      // 오늘 게임 시간이 끝났으면 새로 시작하지 않아요
-  ensureAudio();song=s;layout();
+  song=s;ensureAudio();layout();
   notes=s.notes.map(n=>({m:n.m,b:n.b,d:n.d,hit:false,miss:false,ht:0})).sort((a,b)=>a.b-b.b||a.m-b.m);
   lastBeat=s.brEnd||notes.reduce((a,n)=>Math.max(a,n.b+n.d),0);
   score=0;combo=0;maxCombo=0;cnt={p:0,g:0,o:0,m:0};wrong=0;fx=[];texts=[];
@@ -888,11 +892,11 @@ function pendingGroup(){const b=pendingBeat();if(b==null)return [];const g=[];fo
 
 function schedule(){
   if(!song||!running||!ac)return;
-  const mNow=masterNow(),ahead=.14*bps(),endB=Math.ceil(lastBeat/song.bpb)*song.bpb;
+  const mNow=masterNow(),ahead=.24*bps(),endB=Math.ceil(lastBeat/song.bpb)*song.bpb;
   if(song.backing)while(brIndex<song.backing.length&&song.backing[brIndex].b<=mNow+ahead){const n=song.backing[brIndex++];pianoNote(n.m,Math.max(ac.currentTime,timeOf(n.b)),.58,n.d/bps()*.95)}
   while(schedBeat<=mNow+ahead&&(blocked||schedBeat-lag<=endB)){beatSound(schedBeat-lag,timeOf(schedBeat),endB);schedBeat+=.25}
   if(mode==='listen'||phase==='preview')while(listenIdx<notes.length&&notes[listenIdx].b<=mNow+ahead){const n=notes[listenIdx++];pianoNote(n.m,Math.max(ac.currentTime,timeOf(n.b)),.75,n.d/bps()*.95)}
-  if(mode==='practice'&&guide&&phase==='play')while(listenIdx<notes.length&&notes[listenIdx].b<=mNow+ahead){const n=notes[listenIdx++];if(!n.hit)pianoNote(n.m,Math.max(ac.currentTime,timeOf(n.b)),.3,n.d/bps()*.9)}
+  if(mode==='practice'&&guide&&phase==='play')while(listenIdx<notes.length&&notes[listenIdx].b<=mNow+.14*bps()){const n=notes[listenIdx++];if(!n.hit)pianoNote(n.m,Math.max(ac.currentTime,timeOf(n.b)),.3,n.d/bps()*.9)}
 }
 const near=(a,b)=>Math.abs(a-b)<1e-6;
 function stick(t,acc){if(!hit('stick',t,acc?1:.6))click(t,acc)}
@@ -916,7 +920,6 @@ function beatSound(b,t,endB){
 }
 function update(){
   if(!song||screen==='#menu'||screen==='#result')return;
-  schedule();
   if(!running)return;
   const now=beatNow();
   if(phase==='preview'){if(now>=Math.ceil(lastBeat/song.bpb)*song.bpb+.6)beginPlay();return}
@@ -1018,7 +1021,7 @@ let lastT=performance.now();
 // 치는 동안 화면이 계속 느리면 그림을 조금 덜 촘촘하게 그려서 부드럽게 해요
 let tuN=0,tuS=0,tuT=0;
 function tune(t){const d=t-tuT;tuT=t;if(!song||!running||maxDpr<=1||DPR<=1||d>200){tuN=tuS=0;return}
-  tuN++;tuS+=d;if(tuN<90)return;const avg=tuS/tuN;tuN=tuS=0;if(avg>21){maxDpr=1;layout()}}
+  tuN++;tuS+=d;if(tuN<90)return;const avg=tuS/tuN;tuN=tuS=0;if(avg>21){lightFx=true;maxDpr=1}}
 let pgW=-1;
 function frame(t){KC=curKey();
   const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
@@ -1026,7 +1029,7 @@ function frame(t){KC=curKey();
   const V=view();
   cx.drawImage(stC,0,0,W,H);
   // 반짝이는 별
-  for(const s of twk){const a=.25+.75*Math.abs(Math.sin(t/1000*s.v+s.p));cx.globalAlpha=a;dotAt(s.x,s.y,s.s*.6)}
+  if(!lightFx||!running)for(const s of twk){const a=.25+.75*Math.abs(Math.sin(t/1000*s.v+s.p));cx.globalAlpha=a;dotAt(s.x,s.y,s.s*.6)}
   cx.globalAlpha=1;
   flashSpace();
   drawGrid(V,t,dt);
@@ -1096,7 +1099,7 @@ function flashSpace(){
   glow.addColorStop(.52,first?'rgba(255,118,90,.26)':'rgba(92,104,255,.25)');
   glow.addColorStop(1,'rgba(0,0,0,0)');
   cx.fillStyle=glow;cx.fillRect(0,0,W/2,h);
-  for(const star of twk){
+  if(!lightFx)for(const star of twk){
     const x=first?star.x:W-star.x,y=star.y-G.vpY;
     if(y<0||x>W*.5*(1-y/h))continue;
     const r=star.s*1.45;
@@ -1115,7 +1118,7 @@ function drawGrid(V,t,dt){
     cx.beginPath();cx.moveTo(px(0,s),y);cx.lineTo(px(W,s),y);cx.stroke()}
   // 날아오는 별가루
   const moving=!song||running||screen==='#menu',spd=moving?dt*(song&&screen!=='#menu'?1:.45)/VIEW:0;
-  for(const d of dust){d.u-=spd*d.z;if(d.u<0){d.u=1.6;d.x=Math.random()*W}const s=sOf(d.u);cx.globalAlpha=Math.min(.7,s*1.2);cx.fillStyle='#dfe8ff';dotAt(px(d.x,s),py(s),1.6*s+.3)}
+  if(!lightFx||!running)for(const d of dust){d.u-=spd*d.z;if(d.u<0){d.u=1.6;d.x=Math.random()*W}const s=sOf(d.u);cx.globalAlpha=Math.min(.7,s*1.2);cx.fillStyle='#dfe8ff';dotAt(px(d.x,s),py(s),1.6*s+.3)}
   cx.globalAlpha=1;cx.restore();
 }
 function curKey(){if(song)return songKey(song);const s=allSongs().find(x=>x.id===selId);return songKey(s)}
@@ -1450,7 +1453,7 @@ layout();initDust();renderSongs();show('#menu');
 requestAnimationFrame(location.hash==='#bohemian'?openBr:showSel);
 if(window.JaeyTime){try{JaeyTime.homeButton();JaeyTime.showHome(true)}catch(e){}}
 requestAnimationFrame(frame);
-setInterval(()=>{if(running)schedule()},25);
+setInterval(schedule,25);
 window.__sp={get visB(){return visB},get PB(){return Object.keys(PBUF).length},get dpr(){return DPR},songKey,detectKey,get phase(){return phase},parseSolfa,beginPlay,get notes(){return notes},beatNow,masterNow,get lag(){return lag},get DBUF(){return Object.keys(DBUF)},press,release,get state(){return{running,blocked,finished,screen,score,wrong,cnt,combo}},startSong,allSongs,parseMidi,openMidi};
 })();
 </script>
