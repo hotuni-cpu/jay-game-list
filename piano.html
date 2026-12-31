@@ -9,7 +9,7 @@
 @media(max-width:760px){#menu .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content}.songs{height:78dvh}}
 #pvBanner.readPreview{top:auto;bottom:8px;padding:0;box-shadow:none;background:transparent;border:0}#pvBanner.readPreview b,#pvBanner.readPreview small{display:none}#pvBanner.readPreview button{background:#162449;color:white}
 #onlyStaff{align-self:flex-start;flex:none;font-size:15px;padding:7px 14px}#onlyStaff[aria-pressed=true]{color:#092733;background:#82efdc}#onlyStaff[aria-pressed=true]::before{content:'✓ '}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]{display:none!important}</style></head><body>
-<title>별빛 피아노 v2026-12-31.6</title>
+<title>별빛 피아노 v2026-12-31.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
 <script>window.JAEY_FREE = true;   /* 별빛 피아노는 시간 제한 없음 */</script>
@@ -767,24 +767,12 @@ let brIndex=0;
  bar([[58,63,67],67,65,63,[62,70],[62,65,68],67],[[2,[39,51]],[2,[38,50]]],[1,.75,.125,.125,1,.5,.5]);
  for(const wide of [false,true]){
  const lo=wide?50:55,hi=wide?88:84;
- // Entry order for right-hand notes, indexed by printed attack within a bar.
- // Zero keeps a low returning note or a fast ornament in the accompaniment.
- const pattern=[1,0,1,2,1,0,1,0];
- const ranks={
-  5:[1,0,3,1,1,0,1,0],6:[1,0,1,5,1,6,4,1],
-  8:[1,0,1,3,1,0,1,0],
-  9:[1,0,4,1,1,5,6,1],10:[1,0,4,1,1,5,6,1],
-  11:[1,0,1,0,1,0,1,4],12:[1,0,3,1,1,0,1,0],
-  13:[1,5,1,3,1,0,1,0],14:[1,1,1,1],
-  15:[1,0,1,0,1,0,4,0],16:[1,0,1,0,1],17:[1,4,5,1],
-  18:[1,3,1,5,1,6,1,0],21:[1,0,4,1,0,1,0],22:[1,3,0,0,1,1,1]
- };
  const full=[];let pos=0;
  for(const j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,3,8,5,6,7,8,9,10,11,12,13,21,22]){
  const [r,l]=bars[j],end=pos+(j===17?2:4);
  for(const hand of [r,l]){
  let t=0;
- for(const [idx,[d,ch]] of hand.entries()){
+ for(const [d,ch] of hand){
  const pitches=[ch].flat().reverse();
  pitches.forEach((p,i)=>{
  let m=p+2;while(m<lo)m+=12;while(m>hi)m-=12;
@@ -793,45 +781,28 @@ let brIndex=0;
  const free=[m,m-12,m+12,m-24,m+24,m-36,m+36].find(x=>x>=lo&&x<=hi&&!used(x));
  if(free===undefined){const same=full.find(n=>n.m===m&&n.b===b);if(same){same.d=Math.max(same.d,d);return}}
  m=free??m;
- const rank=(ranks[j]||pattern)[idx]||0;
- const lead=hand===r&&i===0&&rank>0;
- let step=lead?rank:99;
- if(hand===r&&i===1&&rank&&p+2>=60&&pitches[0]-p<=7)step=t===0?7:9;
- if(hand===l&&i===0&&t===0&&p<60)step=wide?7:8;
- if(hand===l&&i===0&&t===2&&p<60&&j!==14&&j!==21)step=10;
- full.push({b,m,d,step,lead,accent:hand===l&&p>=77});
+ // Assign each note once in the final arrangement. Earlier lessons take nested subsets.
+ const lead=hand===r&&i===0;
+ const accent=hand===l&&p>=77;
+ const step=lead?1:hand===r?(i>=2?4:t===0?2:3):
+   accent?(t===2?6:7):
+   i===0?(t===0?5:t%1===0?8:9):10;
+ full.push({b,m,d,step,lead,accent});
  });t+=d;
  }}
  pos=end;
  }
  full.sort((a,b)=>a.b-b.b||a.m-b.m);
  const last={};for(const n of full){const p=last[n.m];if(p&&p.b+p.d>n.b)p.d=n.b-p.b;last[n.m]=n}
- const labels=['오른손 높은 선율','첫 연결음','높은 음 이어 치기','끝음 연결','리듬 더하기','오른손 선율 완성',wide?'낮은 첫음':'가까운 화음','양손 첫 박','두 음 화음','선율과 베이스'];
+ const labels=['오른손 연속 리듬','첫 박 화음','중간 화음','오른손 전체','왼손 첫 박','셋째 박 강조','넷째 박 강조','왼손 박자','왼손 빠른 반복','양손 완성'];
  labels.forEach((label,i)=>{
  const level=i+1,num=level+(wide?10:0);
- const notes=[],backing=[];
- for(const n of full){
-   if(n.step<=level&&n.lead)notes.push({...n});
- }
- const entry=n=>wide&&n.step===7&&n.m>=60?8:n.step;
- for(const n of [...full].sort((a,b)=>entry(a)-entry(b))){
-   if(n.lead&&n.step<=level)continue;
-   const group=notes.filter(a=>a.b===n.b);
-   const threshold=entry(n);
-   if(level>=threshold&&group.length===1&&Math.abs(group[0].m-n.m)<=(wide?17:12))notes.push({...n});
-   else backing.push(n);
- }
- backing.sort((a,b)=>a.b-b.b);
- notes.sort((a,b)=>a.b-b.b||b.lead-a.lead);
- const melody=notes.filter(n=>n.lead);
- melody.forEach((n,k)=>{const gap=(melody[k+1]?.b??pos)-n.b;
- n.d=Math.min(gap,Math.max(n.d,Math.min(1,gap)))});
- 
+ const notes=full.filter(n=>n.step<=level),backing=full.filter(n=>n.step>level);
  let bottom=wide?50:55,top=wide&&level>=6?88:84;top=Math.max(top,...notes.map(n=>n.m));
  if(isBlack(bottom))bottom--;if(isBlack(top))top++;
  const extra=top-bottom-29;
- BUILTIN.push({id:'brC'+num,title:brName+' · '+num+'단계',cat:brName,k:'C',lv:Math.ceil(level*3/10),bpb:4,bpm:[56,56,58,58,60,60,62,62,64,66][i],
- bottom,top,note:(wide?(extra?("확장 +"+extra):"확장 연습")+" · ":"")+label+' · 3쪽 수록분 · '+'자동 반주',notes,backing,brEnd:pos});
+ BUILTIN.push({id:'brC'+num,title:brName+' · '+num+'단계',cat:brName,k:'C',lv:Math.ceil(level*3/10),bpb:4,bpm:[48,50,52,54,56,58,60,64,68,72][i],
+ bottom,top,note:(wide?(extra?("확장 +"+extra):"확장 연습")+" · ":"")+label+' · 3쪽 수록분 · '+(level===10?'전부 직접 연주':'나머지 자동 반주'),notes,backing,brEnd:pos});
  });
  }
 })();
@@ -1053,8 +1024,8 @@ function pendingGroup(){const b=pendingBeat();if(b==null)return [];const g=[];fo
 
 function schedule(){
   if(!song||!running||!ac)return;
-  const mNow=masterNow(),ahead=.24*bps(),endB=Math.ceil(lastBeat/song.bpb)*song.bpb;
-  if(song.backing)while(brIndex<song.backing.length&&song.backing[brIndex].b<=mNow+ahead){const n=song.backing[brIndex++];pianoNote(n.m,Math.max(ac.currentTime,timeOf(n.b)),n.accent?.16:n.lead?.4:.23,n.d/bps()*.95)}
+  const mNow=masterNow(),ahead=.24*bps(),endB=(song.brEnd||Math.ceil(lastBeat/song.bpb)*song.bpb);
+  if(song.backing)while(brIndex<song.backing.length&&song.backing[brIndex].b<=mNow+ahead){const n=song.backing[brIndex++];pianoNote(n.m,Math.max(ac.currentTime,timeOf(n.b)),n.accent?.46:.32,n.d/bps()*.95)}
   while(schedBeat<=mNow+ahead&&(blocked||schedBeat-lag<=endB)){beatSound(schedBeat-lag,timeOf(schedBeat),endB);schedBeat+=.25}
   if(mode==='listen'||phase==='preview')while(listenIdx<notes.length&&notes[listenIdx].b<=mNow+ahead){const n=notes[listenIdx++];pianoNote(n.m,Math.max(ac.currentTime,timeOf(n.b)),n.lead?.9:song.brEnd?.54:.75,n.d/bps()*.95)}
   if(mode==='practice'&&guide&&phase==='play')while(listenIdx<notes.length&&notes[listenIdx].b<=mNow+.14*bps()){const n=notes[listenIdx++];if(!n.hit)pianoNote(n.m,Math.max(ac.currentTime,timeOf(n.b)),n.lead?.52:.3,n.d/bps()*.9)}
@@ -1067,7 +1038,7 @@ function beatSound(b,t,endB){
   if(drum==='off')return;
   const N=song.bpb,pos=((q%N)+N)%N,bar=Math.floor(q/N);
   if(drum==='metro'){if(whole)stick(t,near(pos,0));return}
-  if(q>=endB-1e-6){if(near(q,endB)){hit('crash',t,.7);hit('kick',t,1)||kick(t,1)}return}   // 곡이 끝나면: 쾅!
+  if(b>=endB-1e-6){if(near(b,endB)){hit('crash',t,.7);hit('kick',t,1)||kick(t,1)}return}   // 곡이 끝나면: 쾅!
   if(drum==='drum'){   // 드럼 많이: 하이햇과 모든 박
     if(half){hit(whole?'hh':'hhS',t,whole?.5:.36)||hat(t,whole?.9:.5)}
     if(!whole)return;
@@ -1083,7 +1054,7 @@ function update(){
   if(!song||screen==='#menu'||screen==='#result')return;
   if(!running)return;
   const now=beatNow();
-  if(phase==='preview'){if(now>=Math.ceil(lastBeat/song.bpb)*song.bpb+.6)beginPlay();return}
+  if(phase==='preview'){if(now>=(song.brEnd||Math.ceil(lastBeat/song.bpb)*song.bpb)+.6)beginPlay();return}
   if(mode==='practice')   // 지나간 음은 '놓쳤어요'로 세고 노래는 그대로 흘러가요
     while(missIdx<notes.length&&notes[missIdx].b<now-lateReach()){const n=notes[missIdx++];if(!n.hit&&!n.miss){n.miss=true;cnt.m++;markX(n.m,'놓쳤어요');updHud()}}
   if(mode==='rhythm'){const gw=lateReach();
@@ -1248,7 +1219,7 @@ function gridBase(){
 function flashSpace(){
   if(!running||!song||screen!=='#hud'||finished)return;
   const rate=bps(), beat=masterNow()-lag-heardLate()*rate;
-  if(beat < -song.bpb || beat >= Math.ceil(lastBeat/song.bpb)*song.bpb)return;
+  if(beat < -song.bpb || beat >= (song.brEnd||Math.ceil(lastBeat/song.bpb)*song.bpb))return;
   const n=Math.floor(beat),first=(n-(song.brEnd&&n>=66?2:0))%song.bpb===0;
   const age=(beat-n)/Math.min(.82,.30*rate);
   if(age>=1)return;
@@ -1401,16 +1372,16 @@ function engrave(s){
   cs.forEach((c,i)=>{const nx=cs[i+1];let end=snapB(c.q+c.d);if(nx&&(end>nx.q||nx.q-end<.13))end=nx.q;if(end-c.q<.12)end=c.q+.125;
     if(nx)minGap=Math.min(minGap,nx.q-c.q);rest(cur,c.q);
     const ps=split(c.q,end-c.q,bpb);ps.forEach((x,j)=>it.push(Object.assign(x,{ms:c.ms.slice().sort((a,b)=>a-b),tie:j<ps.length-1,cont:j>0,up:!!(nx&&nx.ms[0]===c.ms[0]+1)})));cur=end});
-  const endB=Math.max(bpb,Math.ceil(cur/bpb-1e-6)*bpb);rest(cur,endB);
+  const endB=s.brEnd||Math.max(bpb,Math.ceil(cur/bpb-1e-6)*bpb);rest(cur,endB);
   // 임시표: 마디 안에서 이미 붙은 것은 다시 안 붙여요
-  let bar=-1,st={};for(const x of it){const br=Math.floor(x.b/bpb+1e-6);if(br!==bar){bar=br;st={}}
+  let bar=-1,st={};for(const x of it){const br=Math.floor((x.b+(s.brEnd&&x.b>=66?2:0))/bpb+1e-6);if(br!==bar){bar=br;st={}}
     if(x.rest)continue;x.hs=x.ms.map(m=>{const h=spell(m,key,x.up),was=st[h.p]!=null?st[h.p]:ks[h.L];if(!x.cont&&h.alt!==was){h.acc=h.alt;st[h.p]=h.alt}return h});
     const lo=x.hs[0].p,hi=x.hs[x.hs.length-1].p;x.lo=lo;x.hi=hi;x.stemUp=4-lo>=hi-4&&!(4-lo===hi-4)}
   // 꼬리 묶기: 같은 박 안의 8분·16분음표
   const beams=[];let g=[];const flush=()=>{if(g.length>1){const lo=Math.min(...g.map(x=>x.lo)),hi=Math.max(...g.map(x=>x.hi)),u=4-lo>hi-4;g.forEach(x=>{x.stemUp=u;x.beam=true});beams.push(g)}g=[]};
   for(const x of it){if(x.rest||x.v>=1){flush();continue}if(g.length&&Math.floor(g[0].b+1e-6)!==Math.floor(x.b+1e-6))flush();g.push(x)}flush();
   const trip=[];let t=[];for(const x of it){if(x.tri){if(t.length&&Math.floor(t[0].b+1e-6)!==Math.floor(x.b+1e-6)){trip.push(t);t=[]}t.push(x)}else if(t.length){trip.push(t);t=[]}}if(t.length)trip.push(t);
-  return{it,beams,trip,endB,bpb,key,ks,f:FIFTHS[key.d],minGap:Math.max(.125,minGap)}}
+  return{it,beams,trip,endB,bpb,shortBar:!!s.brEnd,key,ks,f:FIFTHS[key.d],minGap:Math.max(.125,minGap)}}
 // 악보 칸의 자리와 크기
 function staffGeo(){const g=G.st,s=stf;g.ppb=g.sp*Math.min(14,Math.max(5.5,2.9/s.minGap));
   if(staffMode)g.ppb=Math.min(g.ppb,Math.max(2.5*g.sp,W*.18));g.fix=g.sp*(4.6+Math.abs(s.f)*1.02+2.6);g.cx=Math.max(g.fix+g.sp*4,W*.24);g.pad=g.sp*3}
@@ -1430,7 +1401,7 @@ function tile(i){let t=tiles.get(i);if(t)return t;const g=G.st,s=stf;
   const hw=sp*1.18,sw=Math.max(1,sp*.13),top=x=>x.stemUp?Math.max(x.hi+7,4):Math.min(x.lo-7,4);
   const sx=x=>X(x.b)+(x.stemUp?hw/2-sw/2:-hw/2+sw/2);
   // 마디줄
-  for(let b=s.bpb;b<=s.endB+.01;b+=s.bpb){if(!on(b,b))continue;const f=s.it.find(x=>eq(x.b,b)&&x.hs),ac=f&&f.hs.some(h=>h.acc!=null);const x=X(b)-sp*(ac?2.35:1.45);
+  for(let b=s.bpb;b<=s.endB+.01;b+=(s.shortBar&&b===64?2:s.bpb)){if(!on(b,b))continue;const f=s.it.find(x=>eq(x.b,b)&&x.hs),ac=f&&f.hs.some(h=>h.acc!=null);const x=X(b)-sp*(ac?2.35:1.45);
     if(eq(b,s.endB)){c.fillRect(x-sp*.7,sy(8,g),sp*.14,sp*4);c.fillRect(x-sp*.3,sy(8,g),sp*.45,sp*4)}else c.fillRect(x,sy(8,g),Math.max(1,sp*.14),sp*4)}
   for(const x of s.it){if(!on(x.b,x.b+x.d))continue;const cx0=X(x.b);
     if(x.rest){if(x.full){gly(c,'r1',X(x.b+s.bpb/2)-sp*.55-sp*.7,sy(6,g),sp);continue}
